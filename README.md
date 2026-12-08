@@ -42,8 +42,13 @@ if err != nil {
 
 ```go
 c := client.New("https://example.seventhings.com")
-tok, err := c.LoginSSO(ctx, models.SSOProviderAzure, "auth-code", "client-id", nil)
+target := models.SSOAppTargetMobile
+tok, err := c.LoginSSO(ctx, models.SSOProviderAzure, "auth-code", "client-id", &target)
 ```
+
+The server requires `app_target`; passing `nil` sends `mobile`, the target for
+codes obtained by external clients. See the
+[SSO guide](https://api.seventhings.com/guides/sso/) for how to get a code.
 
 ## Usage
 
