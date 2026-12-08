@@ -266,8 +266,8 @@ func TestLoginSSOWithAppTarget(t *testing.T) {
 		if !ok {
 			t.Error("expected app_target to be present")
 		}
-		if at != "mobile" {
-			t.Errorf("expected app_target mobile, got %v", at)
+		if at != "web" {
+			t.Errorf("expected app_target web, got %v", at)
 		}
 
 		w.Header().Set("Content-Type", "application/json")
@@ -276,22 +276,22 @@ func TestLoginSSOWithAppTarget(t *testing.T) {
 	defer server.Close()
 
 	c := newTestClient(t, server)
-	target := models.SSOAppTargetMobile
+	target := models.SSOAppTargetWeb
 	_, err := c.LoginSSO(context.Background(), models.SSOProviderGoogle, "code-456", "sso-client", &target)
 	if err != nil {
 		t.Fatal(err)
 	}
 }
 
-func TestLoginSSOWithoutAppTarget(t *testing.T) {
+func TestLoginSSODefaultsAppTargetToMobile(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		var req map[string]any
 		if err := json.Unmarshal(body, &req); err != nil {
 			t.Fatalf("failed to parse request body: %v", err)
 		}
-		if _, ok := req["app_target"]; ok {
-			t.Error("expected app_target to be absent when nil")
+		if req["app_target"] != "mobile" {
+			t.Errorf("expected app_target mobile when nil, got %v", req["app_target"])
 		}
 
 		w.Header().Set("Content-Type", "application/json")

@@ -27,7 +27,7 @@ type ssoLoginRequest struct {
 	ProviderName models.SSOProviderName `json:"provider_name"`
 	AuthCode     string                 `json:"auth_code"`
 	ClientID     string                 `json:"client_id"`
-	AppTarget    *models.SSOAppTarget   `json:"app_target,omitempty"`
+	AppTarget    models.SSOAppTarget    `json:"app_target"`
 }
 
 const authTokenPath = "auth_token"
@@ -75,16 +75,22 @@ func (c *Client) Refresh(ctx context.Context, refreshToken string) (*models.Toke
 	})
 }
 
-// LoginSSO authenticates using an SSO authorization code. appTarget may be nil
-// to omit the field from the request.
+// LoginSSO authenticates using an SSO authorization code. The server requires
+// app_target, so a nil appTarget defaults to models.SSOAppTargetMobile, the
+// target for codes obtained by external clients. Use models.SSOAppTargetWeb
+// only for codes received by the seventhings web app.
 func (c *Client) LoginSSO(ctx context.Context, provider models.SSOProviderName, authCode, clientID string, appTarget *models.SSOAppTarget) (*models.TokenResponse, error) {
 	c.clientID = clientID
+	target := models.SSOAppTargetMobile
+	if appTarget != nil {
+		target = *appTarget
+	}
 	return c.postAuthToken(ctx, ssoLoginRequest{
 		GrantType:    "sso_auth_code",
 		ProviderName: provider,
 		AuthCode:     authCode,
 		ClientID:     clientID,
-		AppTarget:    appTarget,
+		AppTarget:    target,
 	})
 }
 
