@@ -95,7 +95,7 @@ type Task struct {
 	Comment           *string          `json:"comment"`
 	Attachments       []AttachmentFile `json:"attachments"`
 	// Tags are free-form labels (1..64 characters each; the server dedupes
-	// case-insensitively). Never nil after decoding a server response.
+	// case-insensitively). Nil when the server omits the field.
 	Tags      []string `json:"tags"`
 	CreatedAt string   `json:"created_at"`
 	UpdatedAt string   `json:"updated_at"`
@@ -127,9 +127,9 @@ type UpdateTask struct {
 	Comment           *string              `json:"comment,omitempty"`
 	Attachments       []string             `json:"attachments,omitempty"`
 	Notify            *bool                `json:"notify,omitempty"`
-	// Tags replaces the task's tags. A nil slice is sent as null (the API
-	// treats the field as nullable); an empty non-nil slice is sent as [].
-	Tags []string `json:"tags"`
+	// Tags replaces the task's tags. A nil slice is omitted (the API keeps the
+	// stored tags); an empty non-nil slice is sent as [] and removes them all.
+	Tags []string `json:"tags,omitzero"`
 }
 
 // TaskStatusUpdate is the request body for updating a task's status.

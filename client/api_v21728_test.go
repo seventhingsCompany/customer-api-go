@@ -416,9 +416,10 @@ func TestTaskTagsRoundTrip(t *testing.T) {
 	if err := c.TaskUpdate(t.Context(), "t1", models.UpdateTask{Title: "T"}); err != nil {
 		t.Fatal(err)
 	}
+	sent = nil
 	_ = json.Unmarshal([]byte(rec.Body), &sent)
-	if v, ok := sent["tags"]; !ok || v != nil {
-		t.Errorf("nil update tags should be null: %s", rec.Body)
+	if _, ok := sent["tags"]; ok {
+		t.Errorf("nil update tags should be omitted: %s", rec.Body)
 	}
 	if err := c.TaskUpdate(t.Context(), "t1", models.UpdateTask{Title: "T", Tags: []string{}}); err != nil {
 		t.Fatal(err)

@@ -209,8 +209,9 @@ page, err := c.TaskListPaged(ctx, models.NewListOptions().
 ```
 
 Tasks carry `Tags` (1..64 characters each; the server deduplicates case-insensitively).
-`CreateTask.Tags` is omitted when empty. `UpdateTask.Tags` is sent as `null` when nil and
-as `[]` when empty-but-non-nil. Filter fields of the task list: `uuid`, `status`,
+`CreateTask.Tags` is omitted when empty. `UpdateTask.Tags` and `UpdateRentalCase.Tags` are
+omitted when nil (the stored tags are kept) and sent as `[]` when empty-but-non-nil (all tags
+are removed). Filter fields of the task list: `uuid`, `status`,
 `deadline`, `author`, `assignees`, `reference_type`, `title`, `slug`, `comment`,
 `created_at`, `tags` (tags only supports `models.In`; an unknown field returns 400).
 Sort directions are sent lowercase. `TasksList` (`TaskListOptions`) is deprecated.

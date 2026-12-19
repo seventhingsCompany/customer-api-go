@@ -45,7 +45,7 @@ Two packages:
 - Plain `page`/`per_page` endpoints (categories, comments) use `models.PageOptions`; history uses `HistoryListOptions`; filter/sort endpoints reuse `ListOptions` (task list, files) or `UserListOptions`/`PersonListOptions`, all of which encode filters through the shared `encodeFilters` (`filter[f][op]=v`, multi-value ops as `filter[f][op][]=v`). `ListOptions.Encode` emits sort keys sorted.
 - `RentalCaseCreate` keeps its signature (returns UUID); `RentalCaseCreateWithResult` also returns `SkippedObjectUUIDs` (never nil; an empty or unreadable 201 body yields an empty list, never an error).
 - Create endpoints with a `Location-UUID` header (comments, rental cases) go through `locationUUID`, preferring `Location-UUID`, falling back to `Location`.
-- Tags: `[]string`. `CreateTask.Tags`/`CreateRentalCase.Tags` are `omitempty`; `UpdateTask.Tags` is not (nil -> `null`, `[]string{}` -> `[]`).
+- Tags: `[]string`. `CreateTask.Tags`/`CreateRentalCase.Tags` are `omitempty`; `UpdateTask.Tags` and `UpdateRentalCase.Tags` are `omitzero` (nil -> omitted, which keeps the stored tags; `[]string{}` -> `[]`, which clears them). Never send `null`: pre-v0.21728 servers reject a `tags` key on rental-case PUT with 400 "additional properties". `UpdateRentalCase.Notify` is `*bool`, `omitempty`.
 - `FieldDefinition.DefaultValue` stays `any` (a string list decodes as `[]any`); use `DefaultValueStrings()`.
 
 ### Live-server quirks (sdk-conformance-test instance, observed 2026-12-19)

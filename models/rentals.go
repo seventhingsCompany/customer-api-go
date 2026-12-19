@@ -87,7 +87,7 @@ type RentalCase struct {
 	ResponsibleUserUUID *string                   `json:"responsible_user_uuid"`
 	Author              *string                   `json:"author"`
 	Attachments         []AttachmentFile          `json:"attachments"`
-	// Tags are free-form labels. Never nil after decoding a server response.
+	// Tags are free-form labels. Nil when the server omits the field.
 	Tags []string `json:"tags"`
 	// Notify reports whether notifications are sent for this rental case.
 	Notify    bool   `json:"notify"`
@@ -145,4 +145,11 @@ type UpdateRentalCase struct {
 	Comment             string                     `json:"comment"`
 	ResponsibleUserUUID string                     `json:"responsible_user_uuid"`
 	Attachments         []string                   `json:"attachments"`
+	// Notify controls whether notifications are sent. Omitted when nil.
+	Notify *bool `json:"notify,omitempty"`
+	// Tags replaces the rental case's tags. A nil slice is omitted (the API
+	// keeps the stored tags); an empty non-nil slice is sent as [] and removes
+	// them all. Omitting rather than sending null keeps updates working on
+	// servers that predate tags.
+	Tags []string `json:"tags,omitzero"`
 }
