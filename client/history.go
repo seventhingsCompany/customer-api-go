@@ -23,6 +23,9 @@ func getHistory[T any](ctx context.Context, c *Client, path string, opts *models
 }
 
 // ObjectHistory returns a page of object changes, newest first.
+//
+// Deprecated: the API deprecated GET /object/{uuid}/history. Use
+// ObjectPagedHistory, which avoids the expensive total count.
 func (c *Client) ObjectHistory(ctx context.Context, uuid string, opts *models.HistoryListOptions) (*models.HistoryResponse[models.ObjectHistoryEntry], error) {
 	return getHistory[models.ObjectHistoryEntry](ctx, c, "object/"+url.PathEscape(uuid)+"/history", opts)
 }
@@ -50,4 +53,23 @@ func (c *Client) TaskHistory(ctx context.Context, uuid string, opts *models.Hist
 // RentalCaseHistory returns a page of rental case changes, newest first.
 func (c *Client) RentalCaseHistory(ctx context.Context, uuid string, opts *models.HistoryListOptions) (*models.HistoryResponse[models.RentalCaseHistoryEntry], error) {
 	return getHistory[models.RentalCaseHistoryEntry](ctx, c, "rental-management/rental-case/"+url.PathEscape(uuid)+"/history", opts)
+}
+
+// ObjectPagedHistory returns one page of object changes, newest first. Unlike
+// ObjectHistory it reports HasMore instead of a total. The API allows at most
+// 200 entries per page.
+func (c *Client) ObjectPagedHistory(ctx context.Context, uuid string, opts *models.HistoryListOptions) (*models.PagedHistoryResponse[models.ObjectHistoryEntry], error) {
+	path := "object/" + url.PathEscape(uuid) + "/paged-history"
+	if qs := opts.Encode(); qs != "" {
+		path += "?" + qs
+	}
+	resp, err := c.Get(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+	var result models.PagedHistoryResponse[models.ObjectHistoryEntry]
+	if err := DecodeJSON(resp, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
 }

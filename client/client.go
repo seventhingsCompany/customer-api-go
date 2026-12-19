@@ -261,3 +261,12 @@ func IntFromLocationIDHeader(resp *Response) (int, error) {
 func DecodeJSON(resp *Response, dest any) error {
 	return json.Unmarshal(resp.Body, dest)
 }
+
+// locationUUID returns the UUID of a newly created resource, preferring the
+// Location-UUID header and falling back to the last segment of Location.
+func locationUUID(resp *Response) (string, error) {
+	if uuid := resp.Header.Get("Location-UUID"); uuid != "" {
+		return uuid, nil
+	}
+	return UUIDFromLocationHeader(resp)
+}

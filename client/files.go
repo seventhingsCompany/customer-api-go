@@ -11,16 +11,14 @@ import (
 	"github.com/SeventhingsCompany/customer-api-go/models"
 )
 
-// FilesList returns the most recent files. The API does not support pagination
-// and returns at most 20 files.
+// FilesList returns the first page of files (server default page size, 50)
+// without filtering. Use FilesListPaged for pagination and filtering.
 func (c *Client) FilesList(ctx context.Context) ([]models.File, error) {
 	resp, err := c.Get(ctx, "files")
 	if err != nil {
 		return nil, err
 	}
-	var wrapper struct {
-		Items []models.File `json:"items"`
-	}
+	var wrapper models.FileListResponse
 	if err := DecodeJSON(resp, &wrapper); err != nil {
 		return nil, err
 	}
@@ -100,4 +98,35 @@ func (c *Client) FileGetThumbnailWithSize(ctx context.Context, uuid string, widt
 		return nil, err
 	}
 	return resp.Body, nil
+}
+
+// FilesListPaged returns one page of files. opts supports Page, PerPage and
+// Filters on the fields uuid, name, type, size and created_at (e.g.
+// models.Like("name", "invoice"), models.Eq("type", "application/pdf")); an
+// unknown filter field is refused by the API with 400. Sort is not supported
+// by this endpoint and is not sent. A nil opts requests the first page.
+func (c *Client) FilesListPaged(ctx context.Context, opts *models.ListOptions) (*models.FileListResponse, error) {
+	p := "files"
+	if qs := withoutSort(opts).Encode(); qs != "" {
+		p += "?" + qs
+	}
+	resp, err := c.Get(ctx, p)
+	if err != nil {
+		return nil, err
+	}
+	var result models.FileListResponse
+	if err := DecodeJSON(resp, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// withoutSort returns a copy of opts without sort entries (nil stays nil).
+func withoutSort(opts *models.ListOptions) *models.ListOptions {
+	if opts == nil {
+		return nil
+	}
+	o := *opts
+	o.Sort = nil
+	return &o
 }

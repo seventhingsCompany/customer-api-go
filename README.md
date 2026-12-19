@@ -2,7 +2,7 @@
 
 Go client library for the [seventhings](https://seventhings.com) customer API. See the [API documentation](https://api.seventhings.com/customer-api/v1/) for details on available endpoints.
 
-Targets API description `v0.20143_c5f8b54b3_20261005`.
+Targets API description `v0.21728_bddd33e23_20261210`.
 
 ## Installation
 
@@ -102,23 +102,50 @@ resp, err = c.ObjectRemoveFiles(ctx, uuid, []models.FileAttachment{
 })
 ```
 
-### History
-
-History endpoints return recorded changes newest first, together with pagination metadata:
+### Categories
 
 ```go
-history, err := c.ObjectHistory(ctx, "object-uuid", &models.HistoryListOptions{
+cats, err := c.CategoriesList(ctx, &models.PageOptions{Page: 1, PerPage: 50})
+// cats.Items[]{UUID, ID, Name, Position}, cats.Page, cats.PerPage, cats.Total (all categories)
+```
+
+### Object Comments
+
+```go
+uuid, err := c.ObjectCommentCreate(ctx, objectUUID, models.ObjectCommentInput{Text: "The drawer jams."})
+page, err := c.ObjectCommentsList(ctx, objectUUID, &models.PageOptions{Page: 1, PerPage: 50})
+// page.Items[]: UUID, Text, WrittenAt, Author{UUID, Name *string}, Resolution *{At, By} (nil while open)
+err = c.ObjectCommentResolve(ctx, objectUUID, uuid) // PUT    .../comments/{uuid}/resolution
+err = c.ObjectCommentReopen(ctx, objectUUID, uuid)  // DELETE .../comments/{uuid}/resolution
+err = c.ObjectCommentDelete(ctx, objectUUID, uuid)
+```
+
+### History
+
+Object history is paged without a total; `HasMore` tells whether another page follows:
+
+```go
+page, err := c.ObjectPagedHistory(ctx, "object-uuid", &models.HistoryListOptions{Page: 1, PerPage: 50})
+// page.Items, page.Page, page.PerPage, page.HasMore
+```
+
+`ObjectHistory` (GET `/object/{uuid}/history`) is deprecated by the API in favour of
+`ObjectPagedHistory`. The other history endpoints return recorded changes newest first,
+together with pagination metadata:
+
+```go
+history, err := c.RoomHistory(ctx, "room-uuid", &models.HistoryListOptions{
     Page:    1,
     PerPage: 50,
 })
 // history.Items, history.Page, history.PerPage, history.Total
 ```
 
-Also available: `RoomHistory`, `LocationHistory`, `PersonHistory`, `TaskHistory`, and
+Also available: `LocationHistory`, `PersonHistory`, `TaskHistory`, and
 `RentalCaseHistory`, with the same UUID and options arguments. Passing `nil` options
 uses the API defaults (page 1, 50 entries per page; maximum 200).
 
-Object history entries are dynamic maps that preserve asset, task, rental-case, and
+Object history entries (both endpoints) are dynamic maps that preserve asset, task, rental-case, and
 object-merge payloads. Other history entries are typed structs; their `Details`
 field contains a JSON string or an empty string, and `OccurredAt` is a UTC timestamp.
 
@@ -151,8 +178,14 @@ thumb, err := c.FileGetThumbnail(ctx, uuid)
 // Custom size (1–2000 pixels per dimension, preserving aspect ratio)
 thumb, err = c.FileGetThumbnailWithSize(ctx, uuid, 320, 240)
 
-// List all files
+// First page of files (server default page size)
 files, err := c.FilesList(ctx)
+
+// Paged and filtered (fields: uuid, name, type, size, created_at; sort is not supported)
+page, err := c.FilesListPaged(ctx, models.NewListOptions().
+    WithPage(2).WithPerPage(100).
+    Where(models.Like("name", "invoice")).Where(models.Eq("type", "application/pdf")))
+// page.Items, page.Page, page.PerPage, page.Total
 ```
 
 ### Tasks
@@ -163,13 +196,39 @@ For create/update requests, nil `Reminders` is omitted; an explicit empty
 ```go
 uuid, err := c.TaskCreate(ctx, models.CreateTask{Title: "Inspect server room"})
 task, err := c.TaskGet(ctx, uuid)
-tasks, err := c.TasksList(ctx, &models.TaskListOptions{Status: &open})
 err = c.TaskUpdate(ctx, uuid, models.UpdateTask{Title: "Updated title"})
 err = c.TaskUpdateStatus(ctx, uuid, models.TaskStatusClosed)
 err = c.TaskDelete(ctx, uuid)
+
+// Paged list with filter and sort (replaces the deprecated TasksList)
+page, err := c.TaskListPaged(ctx, models.NewListOptions().
+    WithPage(1).WithPerPage(50).
+    SortBy("deadline", models.SortASC).
+    Where(models.In("tags", "Summer festival")).Where(models.Eq("status", "open")))
+// page.Items, page.Page, page.PerPage, page.Total, page.Sort
 ```
 
+Tasks carry `Tags` (1..64 characters each; the server deduplicates case-insensitively).
+`CreateTask.Tags` is omitted when empty. `UpdateTask.Tags` and `UpdateRentalCase.Tags` are
+omitted when nil (the stored tags are kept) and sent as `[]` when empty-but-non-nil (all tags
+are removed). Filter fields of the task list: `uuid`, `status`,
+`deadline`, `author`, `assignees`, `reference_type`, `title`, `slug`, `comment`,
+`created_at`, `tags` (tags only supports `models.In`; an unknown field returns 400).
+Sort directions are sent lowercase. `TasksList` (`TaskListOptions`) is deprecated.
+`TaskReference.MayOpen` reports whether the caller may open the referenced entity.
+
 ### Rental Cases
+
+`RentalCaseCreate` returns only the new UUID. The API may skip referenced objects that
+are not reservable and report them in the 201 body; use `RentalCaseCreateWithResult` to
+get `{UUID, SkippedObjectUUIDs}`. `CreateRentalCase` also takes `Tags []string` and
+`Notify *bool` (both omitted when unset); `RentalCase` exposes `Tags`, `Notify`, and
+`RentalCaseReference.MayOpen`.
+
+```go
+res, err := c.RentalCaseCreateWithResult(ctx, input)
+// res.UUID, res.SkippedObjectUUIDs (empty, never nil, when nothing was skipped)
+```
 
 `CreateRentalCase` and `UpdateRentalCase` support `IsFullDay` (`*bool`),
 `IssueAt` and `DueAt` (`*string`, RFC 3339 timestamps). Explicit `false` selects
@@ -269,12 +328,33 @@ Updating or deleting a catalog item does not modify objects created from it.
 ### Users
 
 ```go
-resp, err := c.UsersList(ctx, &models.UserListOptions{Page: intPtr(1)})
+page, err := c.UserListPaged(ctx, models.NewUserListOptions().
+    WithPage(1).WithPerPage(50).
+    WithSort(models.UserSortByLastname, models.UserSortOrderAsc).
+    Where(models.Like("lastname", "Miller")))
+// page.Items, page.Page, page.PerPage, page.Total, page.SortBy, page.Order
 user, err := c.UserGet(ctx, "user-uuid")
 user, err := c.UserGetByID(ctx, 42)
 ```
 
+Sort fields: `id`, `email`, `firstname`, `lastname`. Filter fields: `firstname`, `lastname`,
+`display_name`, `email`. `UsersList` (GET `/users`) is deprecated in favour of `UserListPaged`.
+
+### Persons: filter and quick search
+
+```go
+page, err := c.PersonsList(ctx, models.NewPersonListOptions().
+    Where(models.Like("email", "@example.com")))
+// quick_search matches name and e-mail text; when set, the server ignores filters
+page, err = c.PersonsList(ctx, models.NewPersonListOptions().WithQuickSearch("Max Miller"))
+```
+
 ### Field Definitions
+
+New field types `models.FieldTypeCategory` (`CATEGORY`) and `models.FieldTypeMultiSelect`
+(`MULTI_SELECT`). `FieldDefinition.DefaultValue` may be a list of strings for multi-select
+fields (decoded as `[]any`; use `def.DefaultValueStrings()`), and `FieldDefinition.IsMetaField`
+(read-only) marks system-managed fields.
 
 ```go
 defs, err := c.FieldDefinitionsList(ctx, models.AssetTrackingTemplateAsset)
@@ -400,7 +480,11 @@ context, cancellation and retry limits. Headers are not included in `Error()` te
 
 ## Pagination
 
-Most list endpoints support pagination via `ListOptions.Page` and `ListOptions.PerPage`. Users use a dedicated `UserListOptions` struct.
+Most list endpoints support pagination via `ListOptions.Page` and `ListOptions.PerPage`
+(objects, files, the task list, ...). Users and persons use `UserListOptions` /
+`PersonListOptions`; categories and object comments use `PageOptions` (`Page`, `PerPage`).
+Filters are built with `models.Eq`, `Like`, `In`, ... (`ListOptions.Where`,
+`UserListOptions.Where`, `PersonListOptions.Where`).
 
 ## Scope & Limitations
 
@@ -505,17 +589,27 @@ go test -tags=integration -v -run TestIntegrationLocationsCRUD ./...
 | **Users** | `TestIntegrationUsers` | List users |
 | | `TestIntegrationUserGetAndOptions` | Get by UUID, get by ID, list with pagination and sort options |
 | **Files** | `TestIntegrationFiles` | List files |
+| | `TestIntegrationFilesListPaged` | `FilesListPaged` page/per_page, name/like/type filters |
 | | `TestIntegrationThumbnailCustomSize` | Upload image, verify custom dimensions and cached thumbnail |
 | | `TestIntegrationFileUploadAndDownload` | Upload, get metadata, download data and thumbnail |
 | **Field Definitions** | `TestIntegrationFieldDefinitions` | List field definitions |
 | | `TestIntegrationFieldDefinitionsCRUD` | Create, get, update, list for both asset and room templates |
+| **API v0.21728** | `TestIntegrationCategoriesList` | Categories page (skips if endpoint not deployed) |
+| | `TestIntegrationObjectComments` | Create, list, resolve, reopen, delete object comments |
+| | `TestIntegrationObjectPagedHistory` | Two-page walk of `ObjectPagedHistory` with `HasMore` |
+| | `TestIntegrationTaskListPaged` | Tags (create, dedupe, update), tag/title/status filters, sort, unknown field 400 |
+| | `TestIntegrationUserListPaged` | Sort by email, filters, unknown field 400 |
+| | `TestIntegrationPersonsFilterAndQuickSearch` | Persons `filter`, `quick_search`, count with `quick_search` |
+| | `TestIntegrationRentalCaseCreateWithResult` | `SkippedObjectUUIDs`, tags and notify round trip |
+| | `TestIntegrationFieldDefinitionsNewFields` | `is_meta_field`, `MULTI_SELECT`, `CATEGORY` decoding |
+| | `TestIntegrationDeprecatedEndpointsStillWork` | `ObjectHistory`, `TasksList`, `UsersList` |
 | **CircularityHub** | `TestIntegrationCircularityHub` | List items, list orders, suggest category |
 | | `TestIntegrationCircularityHubItemsCRUD` | Get and update an existing item |
 | | `TestIntegrationCircularityHubOrdersCRUD` | Create order from item IDs, get, update |
 | | `TestIntegrationCircularityHubAddObjects` | Add objects to CircularityHub (skips on server config issues) |
 | | `TestIntegrationCircularityHubSuggestRestPrice` | Suggest rest price endpoint |
 
-Some integration tests gracefully skip when the instance doesn't support a feature or lacks required configuration. All tests clean up after themselves using `t.Cleanup`.
+Some integration tests gracefully skip when the instance doesn't support a feature or lacks required configuration. The API v0.21728 tests skip when the instance does not yet serve the new endpoints (HTTP 404) or rejects the new request properties (`tags`, `notify`) as unknown. All tests clean up after themselves using `t.Cleanup`.
 
 ## License
 

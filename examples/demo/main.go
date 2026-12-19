@@ -92,21 +92,29 @@ func main() {
 	mustDo(c.ObjectUnarchive(ctx, objUUID))
 	pf("Objects", "Unarchived object %s", objUUID)
 
-	// History pages include metadata; only request another page when there
-	// are more entries. The API may clamp requests beyond the final page.
+	// Paged history reports has_more instead of a total. Older servers
+	// answer 404 for it, so fall back to the deprecated total-based endpoint.
 	historyOpts := &models.HistoryListOptions{Page: 1, PerPage: 5}
-	objectHistory := must(c.ObjectHistory(ctx, objUUID, historyOpts))
-	printHistory("Objects", objectHistory)
-	for _, entry := range objectHistory.Items {
-		// Object history is dynamic: merge events carry absorbedObjectData,
-		// while asset/task/rental_case events carry properties.
-		pf("History", "Object event: type=%v date=%v", entry["type"], entry["date"])
+	pagedHistory, err := c.ObjectPagedHistory(ctx, objUUID, historyOpts)
+	switch {
+	case err == nil:
+		pf("History", "Objects — %d entries, page=%d per_page=%d has_more=%v", len(pagedHistory.Items), pagedHistory.Page, pagedHistory.PerPage, pagedHistory.HasMore)
+		for _, entry := range pagedHistory.Items {
+			// Object history is dynamic: merge events carry absorbedObjectData,
+			// while asset/task/rental_case events carry properties.
+			pf("History", "Object event: type=%v date=%v", entry["type"], entry["date"])
+		}
+	case models.IsNotFound(err):
+		pf("History", "Paged object history not available on this server; using deprecated ObjectHistory")
+		objectHistory := must(c.ObjectHistory(ctx, objUUID, historyOpts)) //nolint:staticcheck // fallback for older servers
+		printHistory("Objects", objectHistory)
+	default:
+		log.Fatalf("[History] ObjectPagedHistory: %v", err)
 	}
-	if objectHistory.Page*objectHistory.PerPage < objectHistory.Total {
-		printHistory("Objects", must(c.ObjectHistory(ctx, objUUID, &models.HistoryListOptions{
-			Page: objectHistory.Page + 1, PerPage: objectHistory.PerPage,
-		})))
-	}
+
+	mustDo(demoComments(ctx, c, objUUID))
+	mustDo(demoCategories(ctx, c))
+	mustDo(demoFieldDefinitions(ctx, c))
 
 	// Render the temporary object before deleting it. ReportCreate returns
 	// PDF bytes; the API does not store the generated document.
@@ -191,6 +199,7 @@ func main() {
 
 	fileMeta := must(c.FileGet(ctx, fileUUID))
 	pf("Files", "File metadata — name=%s, type=%s, size=%d", fileMeta.Name, fileMeta.Type, fileMeta.Size)
+	mustDo(demoFilesListing(ctx, c, "demo"))
 
 	// Create a temporary object to attach the file to
 	tmpObjUUID := must(c.ObjectCreate(ctx, map[string]any{
@@ -228,8 +237,9 @@ func main() {
 	pf("Tasks", "Created reference object %s", taskObjUUID)
 
 	deadline := time.Now().UTC().AddDate(1, 0, 0).Format("2006-01-02")
+	taskTags := []string{"sdk-demo", "Summer festival"}
 	notify := false
-	taskUUID := must(c.TaskCreate(ctx, models.CreateTask{
+	createTask := models.CreateTask{
 		Title:     "SDK Demo Task",
 		Deadline:  &deadline,
 		Assignees: []string{currentUser.UUID},
@@ -239,8 +249,24 @@ func main() {
 		// Nil reminders are omitted. Notify=false avoids notifying the assignee.
 		Notify:            &notify,
 		RecurringSchedule: nil,
-	}))
+		Tags:              taskTags,
+	}
+	taskUUID, err := c.TaskCreate(ctx, createTask)
+	tagsSupported := true
+	if skipOlder("Tasks", "Task tags", err) {
+		// Older servers reject the tags key: create the task without tags.
+		tagsSupported, createTask.Tags = false, nil
+		taskUUID, err = c.TaskCreate(ctx, createTask)
+	}
+	mustDo(err)
 	pf("Tasks", "Created task %s referencing object %s", taskUUID, taskObjUUID)
+	if tagsSupported {
+		created := must(c.TaskGet(ctx, taskUUID))
+		pf("Tasks", "Task tags=%v created_at=%s", created.Tags, created.CreatedAt)
+		for _, ref := range created.References {
+			pf("Tasks", "  reference %s %q may_open=%v", ref.Type, ref.Name, ref.MayOpen)
+		}
+	}
 	for _, reminders := range [][]models.TimeInterval{{{Unit: models.TimeIntervalDays, Value: 0}}, {}} {
 		mustDo(c.TaskUpdate(ctx, taskUUID, models.UpdateTask{
 			Title: "SDK Demo Task", Deadline: &deadline, Assignees: []string{currentUser.UUID},
@@ -252,6 +278,14 @@ func main() {
 			log.Fatalf("[Tasks] Unexpected reminders: %+v", task.Reminders)
 		}
 		pf("Tasks", "Verified reminders: %+v (empty disables reminders)", task.Reminders)
+	}
+
+	if tagsSupported {
+		mustDo(demoTaskTags(ctx, c, taskUUID, models.UpdateTask{
+			Title: "SDK Demo Task", Deadline: &deadline, Assignees: []string{currentUser.UUID},
+			References: []models.TaskReferenceInput{{Type: models.TaskReferenceTypeAsset, UUID: taskObjUUID}},
+			Reminders:  []models.TimeInterval{}, Notify: &notify,
+		}, taskTags))
 	}
 
 	// Close the task
@@ -273,6 +307,8 @@ func main() {
 	// Clean up reference object
 	mustDo(c.ObjectDelete(ctx, taskObjUUID))
 	pf("Tasks", "Deleted reference object %s", taskObjUUID)
+
+	mustDo(demoUsers(ctx, c))
 
 	// ── Persons ──────────────────────────────────────────────────────────
 	section("Persons", "Counting and listing persons…")
@@ -337,6 +373,8 @@ func main() {
 		pf("History", "Person event: %s at %s", entry.EventName, entry.OccurredAt)
 		// entry.Details is a JSON-encoded string (or empty), not a map.
 	}
+
+	mustDo(demoPersonSearch(ctx, c, personUUID, personEmail))
 
 	mustDo(c.PersonDelete(ctx, personUUID))
 	pf("Persons", "Deleted person %s", personUUID)

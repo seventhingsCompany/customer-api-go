@@ -70,6 +70,9 @@ type TaskReference struct {
 	Name   string              `json:"name"`
 	ID     int                 `json:"id"`
 	Status TaskReferenceStatus `json:"status"`
+	// MayOpen reports whether the authenticated user may open the referenced
+	// entity. Read-only; false when the server omits it.
+	MayOpen bool `json:"may_open"`
 }
 
 // TaskReferenceInput is a reference to an entity in a task request.
@@ -91,8 +94,11 @@ type Task struct {
 	RecurringSchedule *TimeInterval    `json:"recurring_schedule"`
 	Comment           *string          `json:"comment"`
 	Attachments       []AttachmentFile `json:"attachments"`
-	CreatedAt         string           `json:"created_at"`
-	UpdatedAt         string           `json:"updated_at"`
+	// Tags are free-form labels (1..64 characters each; the server dedupes
+	// case-insensitively). Nil when the server omits the field.
+	Tags      []string `json:"tags"`
+	CreatedAt string   `json:"created_at"`
+	UpdatedAt string   `json:"updated_at"`
 }
 
 // CreateTask is the request body for creating a task.
@@ -106,6 +112,8 @@ type CreateTask struct {
 	Comment           *string              `json:"comment,omitempty"`
 	Attachments       []string             `json:"attachments,omitempty"`
 	Notify            *bool                `json:"notify,omitempty"`
+	// Tags are free-form labels (1..64 characters each). Omitted when empty.
+	Tags []string `json:"tags,omitempty"`
 }
 
 // UpdateTask is the request body for updating a task.
@@ -119,6 +127,9 @@ type UpdateTask struct {
 	Comment           *string              `json:"comment,omitempty"`
 	Attachments       []string             `json:"attachments,omitempty"`
 	Notify            *bool                `json:"notify,omitempty"`
+	// Tags replaces the task's tags. A nil slice is omitted (the API keeps the
+	// stored tags); an empty non-nil slice is sent as [] and removes them all.
+	Tags []string `json:"tags,omitzero"`
 }
 
 // TaskStatusUpdate is the request body for updating a task's status.

@@ -175,6 +175,51 @@ func TestRentalCaseUpdatePUT204(t *testing.T) {
 	}
 }
 
+func TestRentalCaseUpdateTagsAndNotify(t *testing.T) {
+	yes := true
+	cases := []struct {
+		name       string
+		tags       []string
+		notify     *bool
+		wantTags   string
+		wantNotify bool
+	}{
+		{"nil tags and notify omitted", nil, nil, "", false},
+		{"empty tags sent as empty list", []string{}, nil, "[]", false},
+		{"tags and notify sent", []string{"Summer festival"}, &yes, `["Summer festival"]`, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var body map[string]json.RawMessage
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Errorf("decode body: %v", err)
+				}
+				w.WriteHeader(http.StatusNoContent)
+			}))
+			defer server.Close()
+
+			c := newTestClient(t, server)
+			c.SetToken("tok")
+			err := c.RentalCaseUpdate(context.Background(), "rc1", models.UpdateRentalCase{
+				Renter: &models.RentalCaseRenter{Type: models.RenterTypePlain, Value: "John"},
+				Tags:   tc.tags,
+				Notify: tc.notify,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := string(body["tags"]); got != tc.wantTags {
+				t.Errorf("tags = %s, want %s", got, tc.wantTags)
+			}
+			_, hasNotify := body["notify"]
+			if hasNotify != tc.wantNotify {
+				t.Errorf("notify present = %v, want %v", hasNotify, tc.wantNotify)
+			}
+		})
+	}
+}
+
 func TestRentalCaseDelete(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodDelete {

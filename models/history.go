@@ -35,6 +35,16 @@ type HistoryResponse[T any] struct {
 	Total   int `json:"total"`
 }
 
+// PagedHistoryResponse is a page of recorded changes, newest first. Unlike
+// HistoryResponse it carries no total; HasMore reports whether at least one
+// more entry follows this page.
+type PagedHistoryResponse[T any] struct {
+	Items   []T  `json:"items"`
+	Page    int  `json:"page"`
+	PerPage int  `json:"per_page"`
+	HasMore bool `json:"has_more"`
+}
+
 // ObjectHistoryEntry holds a dynamic history event. The type field is asset,
 // task, rental_case, or object_merge. Merge events carry user_id and
 // absorbedObjectData instead of properties. A map preserves all event fields.

@@ -35,19 +35,47 @@ func (c *Client) RentalCasesList(ctx context.Context, opts *models.ListOptions) 
 
 // RentalCaseCreate creates a new rental case and returns its UUID.
 // A nil Renter returns ErrRentalCaseRenterRequired without sending a request.
+//
+// The API may skip referenced objects that are not reservable; this method
+// discards that information. Use RentalCaseCreateWithResult to learn which
+// objects were skipped.
 func (c *Client) RentalCaseCreate(ctx context.Context, input models.CreateRentalCase) (string, error) {
+	res, err := c.RentalCaseCreateWithResult(ctx, input)
+	if err != nil {
+		return "", err
+	}
+	return res.UUID, nil
+}
+
+// RentalCaseCreateWithResult creates a new rental case and returns its UUID
+// together with the UUIDs of referenced objects the API skipped because they
+// are not reservable (the 201 response body may carry skipped_object_uuids).
+// A nil Renter returns ErrRentalCaseRenterRequired without sending a request.
+func (c *Client) RentalCaseCreateWithResult(ctx context.Context, input models.CreateRentalCase) (*models.RentalCaseCreateResult, error) {
 	if input.Renter == nil {
-		return "", ErrRentalCaseRenterRequired
+		return nil, ErrRentalCaseRenterRequired
 	}
 	body, err := json.Marshal(input)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	resp, err := c.Post(ctx, "rental-management/rental-case", bytes.NewReader(body))
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	return UUIDFromLocationHeader(resp)
+	uuid, err := locationUUID(resp)
+	if err != nil {
+		return nil, err
+	}
+	res := &models.RentalCaseCreateResult{UUID: uuid, SkippedObjectUUIDs: []string{}}
+	if len(bytes.TrimSpace(resp.Body)) > 0 {
+		// The rental case exists once the 201 arrived, so an unreadable body
+		// must not turn the call into an error; the skipped list stays empty.
+		if err := json.Unmarshal(resp.Body, res); err != nil || res.SkippedObjectUUIDs == nil {
+			res.SkippedObjectUUIDs = []string{}
+		}
+	}
+	return res, nil
 }
 
 // RentalCaseGet returns a single rental case by UUID.

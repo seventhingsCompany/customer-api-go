@@ -22,6 +22,8 @@ const (
 	FieldTypeBarcode FieldTypeName = "BARCODE"
 	// FieldTypeBoolean is a boolean field.
 	FieldTypeBoolean FieldTypeName = "BOOLEAN"
+	// FieldTypeCategory is a category field (see Client.CategoriesList).
+	FieldTypeCategory FieldTypeName = "CATEGORY"
 	// FieldTypeDate is a date field.
 	FieldTypeDate FieldTypeName = "DATE"
 	// FieldTypeDatetime is a datetime field.
@@ -48,6 +50,9 @@ const (
 	FieldTypeLongText FieldTypeName = "LONG_TEXT"
 	// FieldTypeMoney is a money field.
 	FieldTypeMoney FieldTypeName = "MONEY"
+	// FieldTypeMultiSelect is a multi-select dropdown field. Its default value
+	// is a list of strings.
+	FieldTypeMultiSelect FieldTypeName = "MULTI_SELECT"
 	// FieldTypeNumber is a number field.
 	FieldTypeNumber FieldTypeName = "NUMBER"
 	// FieldTypeReminder is a reminder field.
@@ -117,15 +122,41 @@ type FieldDefinitionFieldType struct {
 
 // FieldDefinition represents a field definition in the seventhings API.
 type FieldDefinition struct {
-	UUID           string                   `json:"uuid"`
-	FieldKey       string                   `json:"field_key"`
-	FieldType      FieldDefinitionFieldType `json:"field_type"`
-	Label          string                   `json:"label"`
-	Attributes     []FieldAttribute         `json:"attributes"`
-	Relations      []FieldRelation          `json:"relations,omitempty"`
-	Comment        *string                  `json:"comment"`
-	DefaultValue   any                      `json:"default_value"`
-	PossibleValues []any                    `json:"possible_values"`
+	UUID       string                   `json:"uuid"`
+	FieldKey   string                   `json:"field_key"`
+	FieldType  FieldDefinitionFieldType `json:"field_type"`
+	Label      string                   `json:"label"`
+	Attributes []FieldAttribute         `json:"attributes"`
+	Relations  []FieldRelation          `json:"relations,omitempty"`
+	Comment    *string                  `json:"comment"`
+	// DefaultValue is a bool, number or string, or a list of strings for
+	// MULTI_SELECT fields (decoded as []any; see DefaultValueStrings).
+	DefaultValue   any   `json:"default_value"`
+	PossibleValues []any `json:"possible_values"`
+	// IsMetaField marks fields managed by the system rather than defined by the
+	// customer. Read-only; not sent on create or update.
+	IsMetaField bool `json:"is_meta_field"`
+}
+
+// DefaultValueStrings returns the default value as a string slice when it is a
+// list of strings (MULTI_SELECT) and whether it was one. A []string default
+// (as set on a request) is returned as is.
+func (d FieldDefinition) DefaultValueStrings() ([]string, bool) {
+	switch v := d.DefaultValue.(type) {
+	case []string:
+		return v, true
+	case []any:
+		out := make([]string, 0, len(v))
+		for _, e := range v {
+			s, ok := e.(string)
+			if !ok {
+				return nil, false
+			}
+			out = append(out, s)
+		}
+		return out, true
+	}
+	return nil, false
 }
 
 // Attribute returns the value of the named attribute and whether it was present.
