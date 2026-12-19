@@ -44,6 +44,9 @@ type RentalCaseReference struct {
 	UUID string                  `json:"uuid"`
 	Name string                  `json:"name"`
 	ID   int                     `json:"id"`
+	// MayOpen reports whether the authenticated user may open the referenced
+	// entity. Read-only; false when the server omits it.
+	MayOpen bool `json:"may_open"`
 }
 
 // RentalCaseReferenceInput is a reference to an entity in a rental case request.
@@ -84,8 +87,12 @@ type RentalCase struct {
 	ResponsibleUserUUID *string                   `json:"responsible_user_uuid"`
 	Author              *string                   `json:"author"`
 	Attachments         []AttachmentFile          `json:"attachments"`
-	CreatedAt           string                    `json:"created_at"`
-	UpdatedAt           string                    `json:"updated_at"`
+	// Tags are free-form labels. Never nil after decoding a server response.
+	Tags []string `json:"tags"`
+	// Notify reports whether notifications are sent for this rental case.
+	Notify    bool   `json:"notify"`
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
 }
 
 // CreateRentalCase is the request body for creating a rental case.
@@ -105,6 +112,20 @@ type CreateRentalCase struct {
 	Comment             string                     `json:"comment"`
 	ResponsibleUserUUID string                     `json:"responsible_user_uuid"`
 	Attachments         []string                   `json:"attachments"`
+	// Tags are free-form labels (1..64 characters each). Omitted when empty.
+	Tags []string `json:"tags,omitempty"`
+	// Notify controls whether notifications are sent. Omitted when nil.
+	Notify *bool `json:"notify,omitempty"`
+}
+
+// RentalCaseCreateResult is the outcome of RentalCaseCreateWithResult.
+type RentalCaseCreateResult struct {
+	// UUID is the UUID of the newly created rental case (Location-UUID header).
+	UUID string `json:"-"`
+	// SkippedObjectUUIDs lists the referenced objects that were not reservable
+	// and therefore not added to the rental case. Empty when the server sent no
+	// response body or all objects were reserved.
+	SkippedObjectUUIDs []string `json:"skipped_object_uuids"`
 }
 
 // UpdateRentalCase is the complete replacement body for updating a rental case.

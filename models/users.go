@@ -14,6 +14,10 @@ const (
 	UserSortByID UserSortBy = "id"
 	// UserSortByEmail sorts users by email.
 	UserSortByEmail UserSortBy = "email"
+	// UserSortByFirstname sorts users by first name (user-list endpoint only).
+	UserSortByFirstname UserSortBy = "firstname"
+	// UserSortByLastname sorts users by last name (user-list endpoint only).
+	UserSortByLastname UserSortBy = "lastname"
 )
 
 // UserSortOrder specifies the sort direction for user listings.
@@ -52,6 +56,10 @@ type UserListOptions struct {
 	PerPage *int
 	SortBy  *UserSortBy
 	Order   *UserSortOrder
+	// Filters narrow the list by firstname, lastname, display_name or email
+	// (deep-object filter, e.g. models.Like("lastname", "Miller")). Supported
+	// by Client.UserListPaged only.
+	Filters []FilterEntry
 }
 
 // NewUserListOptions returns an empty *UserListOptions ready for fluent configuration.
@@ -78,6 +86,12 @@ func (o *UserListOptions) WithSort(by UserSortBy, order UserSortOrder) *UserList
 	return o
 }
 
+// Where appends a filter condition and returns o for chaining.
+func (o *UserListOptions) Where(f FilterEntry) *UserListOptions {
+	o.Filters = append(o.Filters, f)
+	return o
+}
+
 // Encode builds a query string from the UserListOptions. A nil receiver returns "".
 func (o *UserListOptions) Encode() string {
 	if o == nil {
@@ -98,6 +112,7 @@ func (o *UserListOptions) Encode() string {
 	if o.Order != nil {
 		parts = append(parts, "order="+url.QueryEscape(string(*o.Order)))
 	}
+	parts = append(parts, encodeFilters(o.Filters)...)
 
 	return strings.Join(parts, "&")
 }

@@ -81,6 +81,11 @@ type PersonListOptions struct {
 	PerPage *int
 	SortBy  *string
 	Order   *UserSortOrder
+	// Filters narrow the list (deep-object filter, e.g. models.Like("email", "@example.com")).
+	Filters []FilterEntry
+	// QuickSearch searches name and e-mail fields for the given text (e.g. a
+	// first and last name together). When set, the server ignores Filters.
+	QuickSearch *string
 }
 
 // NewPersonListOptions returns an empty *PersonListOptions ready for fluent configuration.
@@ -108,6 +113,19 @@ func (o *PersonListOptions) WithSort(fieldKey string, order UserSortOrder) *Pers
 	return o
 }
 
+// Where appends a filter condition and returns o for chaining.
+func (o *PersonListOptions) Where(f FilterEntry) *PersonListOptions {
+	o.Filters = append(o.Filters, f)
+	return o
+}
+
+// WithQuickSearch sets the quick-search text and returns o for chaining. The
+// server uses it instead of any filter.
+func (o *PersonListOptions) WithQuickSearch(q string) *PersonListOptions {
+	o.QuickSearch = &q
+	return o
+}
+
 // Encode builds a query string from the PersonListOptions. A nil receiver returns "".
 func (o *PersonListOptions) Encode() string {
 	if o == nil {
@@ -127,6 +145,10 @@ func (o *PersonListOptions) Encode() string {
 	}
 	if o.Order != nil {
 		parts = append(parts, "order="+url.QueryEscape(string(*o.Order)))
+	}
+	parts = append(parts, encodeFilters(o.Filters)...)
+	if o.QuickSearch != nil {
+		parts = append(parts, "quick_search="+url.QueryEscape(*o.QuickSearch))
 	}
 
 	return strings.Join(parts, "&")

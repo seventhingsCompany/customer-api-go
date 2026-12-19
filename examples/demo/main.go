@@ -92,20 +92,24 @@ func main() {
 	mustDo(c.ObjectUnarchive(ctx, objUUID))
 	pf("Objects", "Unarchived object %s", objUUID)
 
-	// History pages include metadata; only request another page when there
-	// are more entries. The API may clamp requests beyond the final page.
+	// Paged history reports has_more instead of a total. Older servers
+	// answer 404 for it, so fall back to the deprecated total-based endpoint.
 	historyOpts := &models.HistoryListOptions{Page: 1, PerPage: 5}
-	objectHistory := must(c.ObjectHistory(ctx, objUUID, historyOpts))
-	printHistory("Objects", objectHistory)
-	for _, entry := range objectHistory.Items {
-		// Object history is dynamic: merge events carry absorbedObjectData,
-		// while asset/task/rental_case events carry properties.
-		pf("History", "Object event: type=%v date=%v", entry["type"], entry["date"])
-	}
-	if objectHistory.Page*objectHistory.PerPage < objectHistory.Total {
-		printHistory("Objects", must(c.ObjectHistory(ctx, objUUID, &models.HistoryListOptions{
-			Page: objectHistory.Page + 1, PerPage: objectHistory.PerPage,
-		})))
+	pagedHistory, err := c.ObjectPagedHistory(ctx, objUUID, historyOpts)
+	switch {
+	case err == nil:
+		pf("History", "Objects — %d entries, page=%d per_page=%d has_more=%v", len(pagedHistory.Items), pagedHistory.Page, pagedHistory.PerPage, pagedHistory.HasMore)
+		for _, entry := range pagedHistory.Items {
+			// Object history is dynamic: merge events carry absorbedObjectData,
+			// while asset/task/rental_case events carry properties.
+			pf("History", "Object event: type=%v date=%v", entry["type"], entry["date"])
+		}
+	case models.IsNotFound(err):
+		pf("History", "Paged object history not available on this server; using deprecated ObjectHistory")
+		objectHistory := must(c.ObjectHistory(ctx, objUUID, historyOpts)) //nolint:staticcheck // fallback for older servers
+		printHistory("Objects", objectHistory)
+	default:
+		log.Fatalf("[History] ObjectPagedHistory: %v", err)
 	}
 
 	// Render the temporary object before deleting it. ReportCreate returns

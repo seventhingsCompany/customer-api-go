@@ -2,6 +2,7 @@ package models
 
 import (
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -159,6 +160,17 @@ func isMultiValueOp(op FilterOperator) bool {
 // names are kept literal (not percent-encoded) to match the PHP deep-object
 // format expected by the seventhings API. A nil receiver returns "".
 func (o *ListOptions) Encode() string {
+	return o.encode(false)
+}
+
+// EncodeLowercaseSort is like Encode but sends sort directions in lowercase
+// ("asc"/"desc"), as required by endpoints whose sort enum is lowercase (the
+// task list). A nil receiver returns "".
+func (o *ListOptions) EncodeLowercaseSort() string {
+	return o.encode(true)
+}
+
+func (o *ListOptions) encode(lowerSort bool) string {
 	if o == nil {
 		return ""
 	}
@@ -172,11 +184,28 @@ func (o *ListOptions) Encode() string {
 		parts = append(parts, "per_page="+strconv.Itoa(o.PerPage))
 	}
 
-	for field, dir := range o.Sort {
-		parts = append(parts, "sort["+field+"]="+string(dir))
+	fields := make([]string, 0, len(o.Sort))
+	for field := range o.Sort {
+		fields = append(fields, field)
+	}
+	sort.Strings(fields) // deterministic query strings
+	for _, field := range fields {
+		dir := string(o.Sort[field])
+		if lowerSort {
+			dir = strings.ToLower(dir)
+		}
+		parts = append(parts, "sort["+field+"]="+dir)
 	}
 
-	for _, f := range o.Filters {
+	parts = append(parts, encodeFilters(o.Filters)...)
+
+	return strings.Join(parts, "&")
+}
+
+// encodeFilters renders filter entries as deep-object query parts.
+func encodeFilters(filters []FilterEntry) []string {
+	var parts []string
+	for _, f := range filters {
 		if isMultiValueOp(f.Operator) {
 			for _, v := range f.Values {
 				parts = append(parts, "filter["+f.Field+"]["+string(f.Operator)+"][]="+url.QueryEscape(v))
@@ -189,6 +218,5 @@ func (o *ListOptions) Encode() string {
 			parts = append(parts, "filter["+f.Field+"]["+string(f.Operator)+"]="+url.QueryEscape(val))
 		}
 	}
-
-	return strings.Join(parts, "&")
+	return parts
 }

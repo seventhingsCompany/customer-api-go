@@ -9,6 +9,9 @@ import (
 )
 
 // TasksList returns a list of tasks matching the given options.
+//
+// Deprecated: the API deprecated GET /task-management/tasks. Use TaskListPaged,
+// which adds pagination, filtering, sorting and tags.
 func (c *Client) TasksList(ctx context.Context, opts *models.TaskListOptions) ([]models.Task, error) {
 	p := "task-management/tasks"
 	if qs := opts.Encode(); qs != "" {
@@ -75,4 +78,27 @@ func (c *Client) TaskUpdateStatus(ctx context.Context, uuid string, status model
 	}
 	_, err = c.Put(ctx, "task-management/task/"+uuid+"/status", bytes.NewReader(body))
 	return err
+}
+
+// TaskListPaged returns one page of tasks. opts supports Page, PerPage, Sort and
+// Filters. Filter fields: uuid, status, deadline, author, assignees,
+// reference_type, title, slug, comment, created_at and tags; any other field is
+// refused with 400. Filter by tags with models.In("tags", "Summer festival"),
+// which keeps tasks carrying all given tags (case-insensitive); tags allow no
+// other operator. Sort directions are sent lowercase ("asc"/"desc") as the API
+// requires, whichever case opts uses. A nil opts requests the first page.
+func (c *Client) TaskListPaged(ctx context.Context, opts *models.ListOptions) (*models.TaskListResponse, error) {
+	p := "task-management/task-list"
+	if qs := opts.EncodeLowercaseSort(); qs != "" {
+		p += "?" + qs
+	}
+	resp, err := c.Get(ctx, p)
+	if err != nil {
+		return nil, err
+	}
+	var result models.TaskListResponse
+	if err := DecodeJSON(resp, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
 }
