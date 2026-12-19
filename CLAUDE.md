@@ -50,11 +50,12 @@ Two packages:
 
 ### Live-server quirks (sdk-conformance-test instance, observed 2026-12-19)
 
-- **The conformance instance did not yet run v0.21728 for most new features.** `GET /categories`, `/object/{uuid}/comments`, `/object/{uuid}/paged-history`, `/task-management/task-list` and `/user-list` answered 404 `NOT_FOUND`; `tags` on task/rental create and `notify` on rental create were rejected with 400 ("additional properties ... not allowed"); `tags`, `may_open`, `is_meta_field` were absent from responses. The integration tests for these skip via `skipIfNotDeployed` (404, or 400 "additional properties") and have never run against a live server: their request/response shapes follow the spec only. Re-run `scripts/run-integration.sh` once the instance is upgraded.
+- The conformance instance runs v0.21728 since 2026-12-19; every new endpoint, `tags`, `notify`, `may_open`, `is_meta_field` and the CATEGORY field type are verified live (no MULTI_SELECT field exists there yet). `skipIfNotDeployed` stays so the suite still runs against older instances (404, or 400 "additional properties").
 - Verified live: `GET /files` honours `page`/`per_page`, returns `{items,page,per_page,total,sort}` (default 50, no cap of 20) and `filter[...]` (`eq`, `like`); `GET /persons` and `/persons/count` honour `filter` and `quick_search` (quick_search overrides filter).
 - PHP empty maps serialize as `[]`: list responses carry `"sort": []`. `models.SortMap` (used by `TaskListResponse.Sort`) decodes both `{}` and `[]`.
 - Unknown `filter` field on `/persons` answers **500** ("Unknown property"), not the 400 the spec declares. The SDK passes the `APIError` through unchanged.
 - `POST /rental-management/rental-case` for an object already reserved in the period answered **400** "Rental case references are not available", not 201 with `skipped_object_uuids`; the 201 body is empty on this instance.
 - `/files` returns relative `data_uri`/`thumbnail_uri` paths.
-- Task sort directions: the spec enum is lowercase, so `TaskListPaged` lowercases whatever `SortASC`/`SortDESC` the caller used (`ListOptions.EncodeLowercaseSort`). Unverified live.
+- Task sort directions: the server accepts only lowercase `asc`/`desc` (uppercase answers 400 "Value must be present in the enum"), so `TaskListPaged` lowercases whatever `SortASC`/`SortDESC` the caller used (`ListOptions.EncodeLowercaseSort`). The response echoes `sort` in UPPERCASE (`{"deadline":"DESC"}`); compare case-insensitively.
+- Overlapping rental creation still answers 400 "Rental case references are not available" on v0.21728 rather than 201 with `skipped_object_uuids`.
 - `docs/` is gitignored: `docs/openapi.json` and `docs/openapi.yaml` are local reference copies (yaml via `yaml.safe_dump(json, sort_keys=False, allow_unicode=True)`), not committed.

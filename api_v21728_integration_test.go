@@ -203,7 +203,7 @@ func TestIntegrationTaskListPaged(t *testing.T) {
 	if list.Total != 1 || len(list.Items) != 1 || list.Items[0].UUID != uuid || list.Page != 1 || list.PerPage != 5 {
 		t.Fatalf("tag filter should match exactly the new task: %+v", list)
 	}
-	if list.Sort["deadline"] != "desc" || list.Items[0].CreatedAt == "" || !list.Items[0].References[0].MayOpen {
+	if !strings.EqualFold(list.Sort["deadline"], "desc") || list.Items[0].CreatedAt == "" || !list.Items[0].References[0].MayOpen {
 		t.Errorf("unexpected sort/created_at/may_open: sort=%v item=%+v", list.Sort, list.Items[0])
 	}
 
@@ -212,7 +212,7 @@ func TestIntegrationTaskListPaged(t *testing.T) {
 		t.Fatalf("title filter: total=%v err=%v", byTitle, err)
 	}
 
-	// Update tags: [] clears, nil (null) is accepted.
+	// Update tags: replacing them works.
 	if err := c.TaskUpdate(ctx, uuid, models.UpdateTask{
 		Title: task.Title, Deadline: task.Deadline, Assignees: task.Assignees,
 		References: []models.TaskReferenceInput{{Type: models.TaskReferenceTypeAsset, UUID: ref}},
@@ -222,6 +222,27 @@ func TestIntegrationTaskListPaged(t *testing.T) {
 	}
 	if task, err = c.TaskGet(ctx, uuid); err != nil || !slices.Equal(task.Tags, []string{"other-" + suffix}) {
 		t.Fatalf("tags after update: %v, %v", task, err)
+	}
+	// nil tags are omitted and keep the stored tags; [] clears them.
+	if err := c.TaskUpdate(ctx, uuid, models.UpdateTask{
+		Title: task.Title, Deadline: task.Deadline, Assignees: task.Assignees,
+		References: []models.TaskReferenceInput{{Type: models.TaskReferenceTypeAsset, UUID: ref}},
+		Reminders:  []models.TimeInterval{},
+	}); err != nil {
+		t.Fatalf("TaskUpdate without tags: %v", err)
+	}
+	if task, err = c.TaskGet(ctx, uuid); err != nil || !slices.Equal(task.Tags, []string{"other-" + suffix}) {
+		t.Fatalf("nil tags must keep the stored tags: %v, %v", task, err)
+	}
+	if err := c.TaskUpdate(ctx, uuid, models.UpdateTask{
+		Title: task.Title, Deadline: task.Deadline, Assignees: task.Assignees,
+		References: []models.TaskReferenceInput{{Type: models.TaskReferenceTypeAsset, UUID: ref}},
+		Reminders:  []models.TimeInterval{}, Tags: []string{},
+	}); err != nil {
+		t.Fatalf("TaskUpdate clearing tags: %v", err)
+	}
+	if task, err = c.TaskGet(ctx, uuid); err != nil || len(task.Tags) != 0 {
+		t.Fatalf("[] must clear tags: %v, %v", task, err)
 	}
 
 	_, err = c.TaskListPaged(ctx, models.NewListOptions().Where(models.Eq("bogus", "1")))
@@ -417,6 +438,32 @@ func TestIntegrationRentalCaseCreateWithResult(t *testing.T) {
 	got, err := c.RentalCaseGet(ctx, tagged.UUID)
 	if err != nil || len(got.Tags) != 1 || !got.Notify {
 		t.Fatalf("tags/notify not stored: %+v, %v", got, err)
+	}
+
+	// Update: nil tags are omitted and keep the stored tags; [] clears them;
+	// notify can be switched off.
+	update := func(tags []string, notify *bool) models.UpdateRentalCase {
+		in := input(nil, nil)
+		return models.UpdateRentalCase{
+			Title: in.Title, Renter: in.Renter, References: in.References,
+			IssueDate: "2099-03-01", DueDate: "2099-03-05", Comment: in.Comment,
+			ResponsibleUserUUID: in.ResponsibleUserUUID, Attachments: in.Attachments,
+			Tags: tags, Notify: notify,
+		}
+	}
+	wantTags := got.Tags
+	if err := c.RentalCaseUpdate(ctx, tagged.UUID, update(nil, nil)); err != nil {
+		t.Fatalf("RentalCaseUpdate without tags: %v", err)
+	}
+	if got, err = c.RentalCaseGet(ctx, tagged.UUID); err != nil || !slices.Equal(got.Tags, wantTags) {
+		t.Fatalf("nil tags must keep the stored tags: %+v, %v", got, err)
+	}
+	off := false
+	if err := c.RentalCaseUpdate(ctx, tagged.UUID, update([]string{}, &off)); err != nil {
+		t.Fatalf("RentalCaseUpdate clearing tags: %v", err)
+	}
+	if got, err = c.RentalCaseGet(ctx, tagged.UUID); err != nil || len(got.Tags) != 0 || got.Notify {
+		t.Fatalf("[] must clear tags and notify=false must stick: %+v, %v", got, err)
 	}
 }
 
