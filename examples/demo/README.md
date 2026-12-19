@@ -62,6 +62,9 @@ configured rate limit, without printing access tokens.
 - Lists the first page of objects (max 5)
 - Creates a new object, then patches its name
 - Looks it up by barcode and reads paginated history
+- Creates, lists (`PageOptions`), resolves, reopens and deletes an object comment
+- Lists categories (`CategoriesList`): total and first names
+- Counts meta (`IsMetaField`), `CATEGORY` and `MULTI_SELECT` field definitions per template and prints multi-select defaults via `DefaultValueStrings()`
 - Archives and unarchives the object
 - Lists report templates and generates a PDF for the temporary object, if a template exists
 - Deletes the object and confirms a 404 response
@@ -77,6 +80,7 @@ These two calls demonstrate how to use `ListOptions` with `Sort` and `Filters`.
 
 - Uploads a small text file
 - Reads back its metadata (name, type, size)
+- Lists files with `FilesListPaged` (page/per_page and a `like` filter on name)
 - Creates a temporary object, attaches the file, then detaches it
 - Cleans up the temporary object
 
@@ -84,16 +88,20 @@ These two calls demonstrate how to use `ListOptions` with `Sort` and `Filters`.
 
 - Looks up the current user's UUID
 - Creates a temporary object to use as a task reference
-- Creates a task with omitted reminders and notifications disabled
+- Creates a task with tags (`sdk-demo`, `Summer festival`), omitted reminders and notifications disabled; prints `Tags`, `CreatedAt` and the references' `MayOpen`
 - Verifies a zero-interval reminder (on the deadline), then an empty list (disabled)
+- Lists tasks with `TaskListPaged` filtered by tags (`models.In`) and sorted by deadline desc
+- Updates with nil `Tags` (keeps them), then with `[]string{}` (clears them)
 - Closes the task, deletes it, and confirms a 404
 - Cleans up the reference object
+
+Afterwards `UserListPaged` runs with a `like` filter on email, sorted by lastname.
 
 ### 6. Persons
 
 - Counts all persons and lists the first page (max 5)
 - Looks up the first person by UUID and by numeric ID
-- Creates a person, patches its department, deletes it, and confirms a 404
+- Creates a person, patches its department, finds it with a `PersonsList` filter and with `quick_search`, deletes it, and confirms a 404
 - Shows (commented out) how `PersonCreateUser` promotes a person to a login user
 
 ### 7. Product catalog — CRUD
@@ -104,7 +112,8 @@ catalog feature and permissions; a 403 at creation is explicitly reported as ski
 
 ### 8. Timed rental — CRUD
 
-Creates a temporary reference object and a timed rental with an offset timestamp.
+Creates a temporary reference object and a timed rental (with tags and notifications, via `RentalCaseCreateWithResult`, printing `SkippedObjectUUIDs`) with an offset timestamp.
+Updates set `notify=false` and new tags.
 Verifies equivalent timestamps after UTC normalization, extends the exclusive return
 time, converts to a full-day rental and verifies that timestamps become null.
 Deletes both rental and object. A renter is supplied because the current server
@@ -122,6 +131,11 @@ The image remains uploaded (no file-delete endpoint).
 Reads history for an existing room, location and rental when available. Persons,
 rooms and locations use the flat API field-map contract; no envelope unwrapping
 or person UUID-alias decoding is applied.
+
+### API v0.21728 steps on older servers
+
+Every v0.21728 step (comments, categories, tags, notify, paged task/user/file lists, person
+filters) logs a skip and continues when the server answers 404 or 400 "additional properties".
 
 ### 11. Auth cleanup
 

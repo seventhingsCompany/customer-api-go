@@ -9,6 +9,7 @@ import (
 	"image/color"
 	_ "image/jpeg"
 	"image/png"
+	"slices"
 	"time"
 
 	"github.com/SeventhingsCompany/customer-api-go/client"
@@ -96,14 +97,30 @@ func demoTimedRental(ctx context.Context, c *client.Client, userUUID string) (re
 	refs := []models.RentalCaseReferenceInput{{Type: models.RentalCaseReferenceTypeAsset, UUID: objectUUID}}
 	renter := &models.RentalCaseRenter{Type: models.RenterTypePlain, Value: "SDK Demo"}
 	// Supply a renter: the current server returns 500 when it is omitted.
-	uuid, err := c.RentalCaseCreate(ctx, models.CreateRentalCase{
+	tags := []string{"sdk-demo", "Summer festival"}
+	notify := true
+	create := models.CreateRentalCase{
 		Title: "SDK Demo Timed Rental", References: refs, Renter: renter,
 		IsFullDay: &fullDay, IssueAt: &issue, DueAt: &due,
 		IssueDate: date, DueDate: date, ResponsibleUserUUID: userUUID, Attachments: []string{},
-	})
+		Tags: tags, Notify: &notify,
+	}
+	// WithResult also reports objects that could not be reserved.
+	created, err := c.RentalCaseCreateWithResult(ctx, create)
+	tagsSupported := true
+	if skipOlder("Rentals", "Rental tags/notify", err) {
+		// Older servers reject tags/notify: create without them.
+		tagsSupported, create.Tags, create.Notify = false, nil, nil
+		var uuid string
+		if uuid, err = c.RentalCaseCreate(ctx, create); err == nil {
+			created = &models.RentalCaseCreateResult{UUID: uuid, SkippedObjectUUIDs: []string{}}
+		}
+	}
 	if err != nil {
 		return err
 	}
+	uuid := created.UUID
+	pf("Rentals", "Created rental %s — skipped_object_uuids=%v", uuid, created.SkippedObjectUUIDs)
 	defer cleanupDemo(ctx, &result, func(ctx context.Context) error { return c.RentalCaseDelete(ctx, uuid) })
 	rental, err := c.RentalCaseGet(ctx, uuid)
 	if err != nil {
@@ -113,11 +130,21 @@ func demoTimedRental(ctx context.Context, c *client.Client, userUUID string) (re
 		return err
 	}
 	pf("Rentals", "Verified timed rental — issue_at=%s, due_at=%s (exclusive)", *rental.IssueAt, *rental.DueAt)
+	if tagsSupported {
+		if !slices.Equal(rental.Tags, tags) || !rental.Notify {
+			return fmt.Errorf("rental tags/notify mismatch: tags=%v notify=%v", rental.Tags, rental.Notify)
+		}
+		pf("Rentals", "Rental tags=%v notify=%v created_at=%s", rental.Tags, rental.Notify, rental.CreatedAt)
+	}
 	due = start.Add(3 * time.Hour).Format(time.RFC3339)
 	update := models.UpdateRentalCase{
 		Title: "SDK Demo Timed Rental updated", References: refs, Renter: renter,
 		IsFullDay: &fullDay, IssueAt: &issue, DueAt: &due,
 		IssueDate: date, DueDate: date, ResponsibleUserUUID: userUUID, Attachments: []string{},
+	}
+	if tagsSupported {
+		noNotify := false
+		update.Notify, update.Tags = &noNotify, []string{"sdk-demo", "updated"}
 	}
 	if err := c.RentalCaseUpdate(ctx, uuid, update); err != nil {
 		return err
@@ -128,6 +155,13 @@ func demoTimedRental(ctx context.Context, c *client.Client, userUUID string) (re
 	}
 	if err := verifyRentalTimes(rental, start, start.Add(3*time.Hour)); err != nil {
 		return err
+	}
+	if tagsSupported {
+		if rental.Notify || !slices.Equal(rental.Tags, update.Tags) {
+			return fmt.Errorf("rental update tags/notify mismatch: tags=%v notify=%v", rental.Tags, rental.Notify)
+		}
+		pf("Rentals", "Updated rental — notify=%v tags=%v", rental.Notify, rental.Tags)
+		update.Notify, update.Tags = nil, nil // omitted: keep stored values
 	}
 	fullDay = true
 	update.IssueAt, update.DueAt = nil, nil
