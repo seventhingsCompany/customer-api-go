@@ -224,7 +224,7 @@ func TestUserListOptionsBuilder(t *testing.T) {
 func TestPersonListOptionsBuilder(t *testing.T) {
 	o := NewPersonListOptions().WithPage(1).WithPerPage(20).WithSort("last_name", UserSortOrderDesc)
 	got := o.Encode()
-	expected := "page=1&per_page=20&sort_by=last_name&order=desc"
+	expected := "page=1&per_page=20&sort[last_name]=DESC"
 	if got != expected {
 		t.Errorf("expected %q, got %q", expected, got)
 	}

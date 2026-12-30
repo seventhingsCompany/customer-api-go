@@ -34,7 +34,7 @@ func TestTimedRentalCase(t *testing.T) {
 	for _, request := range []any{CreateRentalCase{}, UpdateRentalCase{}} {
 		data, _ := json.Marshal(request)
 		var raw map[string]any
-		json.Unmarshal(data, &raw)
+		_ = json.Unmarshal(data, &raw)
 		for _, key := range []string{"is_full_day", "issue_at", "due_at"} {
 			if _, ok := raw[key]; ok {
 				t.Errorf("optional %s must be omitted: %s", key, data)

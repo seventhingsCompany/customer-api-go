@@ -242,6 +242,11 @@ is omitted, despite the API description marking it optional. Missing renters ret
 `client.ErrRentalCaseRenterRequired` locally without an HTTP request (detectable with
 `errors.Is`).
 
+`UpdateRentalCase.Status` moves the case to another status; leave it
+unset to keep the stored one. The server allows only certain transitions
+(confirmed after requested, borrowed after confirmed, completed after borrowed,
+rejected after requested or confirmed) and answers others with 400.
+
 ```go
 references := []models.RentalCaseReferenceInput{
     {Type: models.RentalCaseReferenceTypeAsset, UUID: "object-uuid"},
@@ -536,6 +541,20 @@ Run a single test:
 ```sh
 go test ./client -run TestObjectCreate
 ```
+
+### API contract check
+
+`contract/check.py` compares the SDK with the API description stored in
+`contract/api.json`; `contract/map.json` says where each schema lives and which
+deviations are intended. It needs only Python 3.
+
+```sh
+python3 contract/check.py            # SDK against the stored description
+python3 contract/check.py --live     # stored description against the published API
+python3 contract/check.py --update   # take over the published description
+```
+
+CI runs the first check on every pull request and the second one weekly.
 
 ### Integration Tests
 

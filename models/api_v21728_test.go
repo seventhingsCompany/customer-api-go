@@ -3,6 +3,7 @@ package models
 import (
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -148,5 +149,45 @@ func TestCreateTaskTagsOmittedWhenEmpty(t *testing.T) {
 	_ = json.Unmarshal(b, &m)
 	if _, ok := m["tags"]; ok {
 		t.Errorf("tags should be omitted: %s", b)
+	}
+}
+
+func TestUpdateRentalCaseStatus(t *testing.T) {
+	keep, _ := json.Marshal(UpdateRentalCase{})
+	if strings.Contains(string(keep), "status") {
+		t.Errorf("empty status must be omitted: %s", keep)
+	}
+	set, _ := json.Marshal(UpdateRentalCase{Status: RentalCaseStatusBorrowed})
+	if !strings.Contains(string(set), `"status":"borrowed"`) {
+		t.Errorf("status missing: %s", set)
+	}
+}
+
+func TestUpdateTaskAttachmentsAndReferenceStatus(t *testing.T) {
+	keep, _ := json.Marshal(UpdateTask{References: []TaskReferenceInput{{Type: "asset", UUID: "o"}}})
+	if strings.Contains(string(keep), "attachments") || strings.Contains(string(keep), "status") {
+		t.Errorf("unset values must be omitted: %s", keep)
+	}
+	set, _ := json.Marshal(UpdateTask{
+		Attachments: []string{},
+		References:  []TaskReferenceInput{{Type: "asset", UUID: "o", Status: "done"}},
+	})
+	if !strings.Contains(string(set), `"attachments":[]`) || !strings.Contains(string(set), `"status":"done"`) {
+		t.Errorf("got %s", set)
+	}
+	var task Task
+	if err := json.Unmarshal([]byte(`{"slug":"TASK-1"}`), &task); err != nil || task.Slug != "TASK-1" {
+		t.Errorf("slug=%q err=%v", task.Slug, err)
+	}
+}
+
+func TestPersonSortAndResponse(t *testing.T) {
+	order := UserSortOrderDesc
+	if got := (&PersonListOptions{Order: &order}).Encode(); got != "sort[id]=DESC" {
+		t.Errorf("got %q", got)
+	}
+	var resp PersonListResponse
+	if err := json.Unmarshal([]byte(`{"items":[],"sort":{"id":"DESC"}}`), &resp); err != nil || resp.Sort["id"] != "DESC" {
+		t.Errorf("sort=%v err=%v", resp.Sort, err)
 	}
 }

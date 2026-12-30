@@ -72,10 +72,15 @@ type PersonListResponse struct {
 	SortBy  string   `json:"sort_by"`
 	Order   string   `json:"order"`
 	Total   int      `json:"total"`
+	// Sort is the applied sort. SortBy and Order stay empty: the server does
+	// not send them for persons.
+	Sort SortMap `json:"sort"`
 }
 
 // PersonListOptions configures pagination and sorting for person list requests.
-// SortBy is a free-form field key (see field definitions); Order reuses UserSortOrder.
+// SortBy is a free-form field key (see field definitions) and defaults to "id";
+// Order reuses UserSortOrder. They are sent as sort[field]=ASC, because the
+// server ignores sort_by and order on persons.
 type PersonListOptions struct {
 	Page    *int
 	PerPage *int
@@ -140,11 +145,15 @@ func (o *PersonListOptions) Encode() string {
 	if o.PerPage != nil {
 		parts = append(parts, "per_page="+strconv.Itoa(*o.PerPage))
 	}
-	if o.SortBy != nil {
-		parts = append(parts, "sort_by="+url.QueryEscape(*o.SortBy))
-	}
-	if o.Order != nil {
-		parts = append(parts, "order="+url.QueryEscape(string(*o.Order)))
+	if o.SortBy != nil || o.Order != nil {
+		field, dir := "id", string(SortASC)
+		if o.SortBy != nil {
+			field = *o.SortBy
+		}
+		if o.Order != nil {
+			dir = strings.ToUpper(string(*o.Order))
+		}
+		parts = append(parts, "sort["+field+"]="+dir)
 	}
 	parts = append(parts, encodeFilters(o.Filters)...)
 	if o.QuickSearch != nil {

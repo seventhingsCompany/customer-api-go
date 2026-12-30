@@ -152,4 +152,8 @@ type UpdateRentalCase struct {
 	// them all. Omitting rather than sending null keeps updates working on
 	// servers that predate tags.
 	Tags []string `json:"tags,omitzero"`
+	// Status moves the rental case to another status. When empty it is omitted
+	// and the API keeps the stored one. The server allows only certain
+	// transitions (e.g. borrowed after confirmed) and answers others with 400.
+	Status RentalCaseStatus `json:"status,omitempty"`
 }

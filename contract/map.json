@@ -1,0 +1,265 @@
+{
+  "schemas": {
+    "AccessAndRefreshTokenResponse": [
+      "models/auth.go#TokenResponse"
+    ],
+    "AuthLoginOrRefreshTokenFormData": [
+      "client/auth.go"
+    ],
+    "AuthLoginRequest": [
+      "client/auth.go"
+    ],
+    "CatalogItem": [
+      "models/catalog_items.go#CatalogItem"
+    ],
+    "CreateCatalogItem": [
+      "client/catalog_items.go"
+    ],
+    "CreateFile": [
+      "client/files.go"
+    ],
+    "CreatePerson": [
+      "client/persons.go"
+    ],
+    "CreateRentalCase": [
+      "models/rentals.go#UpdateRentalCase"
+    ],
+    "CreateReport": [
+      "models/reports.go#CreateReport"
+    ],
+    "CreateTask": [
+      "models/tasks.go#CreateTask"
+    ],
+    "FieldDefinition": [
+      "models/field_definitions.go#FieldDefinition"
+    ],
+    "FieldDefinitionTemplate": [
+      "models/field_definitions.go#CreateFieldDefinition"
+    ],
+    "File": [
+      "models/files.go#File"
+    ],
+    "FilterObject": [
+      "models/circularity_hub.go#FilterObject"
+    ],
+    "LocationHistoryEntry": [
+      "models/history.go#LocationHistoryEntry"
+    ],
+    "ObjectComment": [
+      "models/comments.go#ObjectComment"
+    ],
+    "ObjectCommentInput": [
+      "models/comments.go#ObjectCommentInput"
+    ],
+    "PersonHistoryEntry": [
+      "models/history.go#PersonHistoryEntry"
+    ],
+    "RefreshTokenRequest": [
+      "client/auth.go"
+    ],
+    "RentalCase": [
+      "models/rentals.go#RentalCase"
+    ],
+    "RentalCaseAttachmentFile": [
+      "models/tasks.go#AttachmentFile"
+    ],
+    "RentalCaseHistoryEntry": [
+      "models/history.go#RentalCaseHistoryEntry"
+    ],
+    "RentalCaseReference": [
+      "models/rentals.go#RentalCaseReference"
+    ],
+    "ReportTemplate": [
+      "models/reports.go#ReportTemplate"
+    ],
+    "RoomHistoryEntry": [
+      "models/history.go#RoomHistoryEntry"
+    ],
+    "SSOAuthCodeTokenRequest": [
+      "client/auth.go"
+    ],
+    "Task": [
+      "models/tasks.go#Task"
+    ],
+    "TaskAttachmentFile": [
+      "models/tasks.go#AttachmentFile"
+    ],
+    "TaskHistoryEntry": [
+      "models/history.go#TaskHistoryEntry"
+    ],
+    "TaskReference": [
+      "models/tasks.go#TaskReference"
+    ],
+    "TaskReference@input": [
+      "models/tasks.go#TaskReferenceInput"
+    ],
+    "TaskTimeInterval": [
+      "models/tasks.go#TimeInterval"
+    ],
+    "UpdateTask": [
+      "models/tasks.go#UpdateTask"
+    ],
+    "User": [
+      "models/users.go#User"
+    ],
+    "UserIsNotAllowedToLoginDetail": [
+      "models/auth.go#LoginDeniedDetail"
+    ]
+  },
+  "enums": {
+    "AssetTrackingTemplate": [
+      "models/field_definitions.go#AssetTrackingTemplate"
+    ],
+    "AuthLoginOrRefreshTokenFormData.grant_type": [
+      "client/auth.go"
+    ],
+    "AuthLoginRequest.grant_type": [
+      "client/auth.go"
+    ],
+    "CreateRentalCase.status": [
+      "models/rentals.go#RentalCaseStatus"
+    ],
+    "FieldType.name": [
+      "models/field_definitions.go#FieldTypeName"
+    ],
+    "RefreshTokenRequest.grant_type": [
+      "client/auth.go"
+    ],
+    "RentalCase.status": [
+      "models/rentals.go#RentalCaseStatus"
+    ],
+    "RentalCaseReferenceType": [
+      "models/rentals.go#RentalCaseReferenceType"
+    ],
+    "SSOAppTarget": [
+      "models/auth.go#SSOAppTarget"
+    ],
+    "SSOAuthCodeTokenRequest.grant_type": [
+      "client/auth.go"
+    ],
+    "SSOProviderName": [
+      "models/auth.go#SSOProviderName"
+    ],
+    "TaskReferenceStatus": [
+      "models/tasks.go#TaskReferenceStatus"
+    ],
+    "TaskReferenceType": [
+      "models/tasks.go#TaskReferenceType"
+    ],
+    "TaskStatus": [
+      "models/tasks.go#TaskStatus"
+    ],
+    "TaskTimeInterval.unit": [
+      "models/tasks.go#TimeIntervalUnit"
+    ],
+    "UserIsNotAllowedToLoginDetail.detail": [
+      "models/auth.go#LoginDeniedReason"
+    ]
+  },
+  "allowed": {
+    "ObjectHistoryEntry": "returned as raw entries; the properties depend on the type",
+    "ObjectHistoryEntry.type": "returned as raw entries; the properties depend on the type",
+    "AuthLoginOrRefreshTokenFormData.grant_type.authorization_code": "authorization code login (PKCE) is not supported yet",
+    "AuthLoginOrRefreshTokenFormData.code": "authorization code login (PKCE) is not supported yet",
+    "AuthLoginOrRefreshTokenFormData.code_verifier": "authorization code login (PKCE) is not supported yet",
+    "AuthLoginOrRefreshTokenFormData.redirect_uri": "authorization code login (PKCE) is not supported yet",
+    "UpdateTask.uuid": "the server takes the UUID from the path",
+    "CreateLocation": "the server expects flat fields, not {fields: ...}",
+    "Location": "the server returns flat fields, not {uuid, fields}",
+    "TaskReference@input.name": "read-only",
+    "TaskReference@input.id": "read-only",
+    "TaskReference@input.may_open": "read-only"
+  },
+  "operations": [
+    "pingApi",
+    "postAuthToken",
+    "deleteAuthTokens",
+    "getAssetTrackingObjects",
+    "getAssetTrackingObjectsCount",
+    "postAssetTrackingObject",
+    "getAssetTrackingObject",
+    "patchAssetTrackingObject",
+    "finalkyDeleteAssetTrackingObject",
+    "getAssetTrackingObjectByBarcode",
+    "getAssetTrackingObjectHistory",
+    "getAssetTrackingObjectPagedHistory",
+    "getAssetTrackingObjectComments",
+    "postAssetTrackingObjectComment",
+    "deleteAssetTrackingObjectComment",
+    "putAssetTrackingObjectCommentResolution",
+    "deleteAssetTrackingObjectCommentResolution",
+    "archiveAssetTrackingObject",
+    "unarchiveAssetTrackingObject",
+    "addFileToObjectsFieldDefinition",
+    "removeFileFromObjectsFieldDefinition",
+    "getAssetTrackingRooms",
+    "getAssetTrackingRoomsCount",
+    "postAssetTrackingRoom",
+    "getAssetTrackingRoom",
+    "putAssetTrackingRoom",
+    "deleteAssetTrackingRoom",
+    "getAssetTrackingRoomHistory",
+    "getAssetTrackingLocations",
+    "getAssetTrackingLocationsCount",
+    "postAssetTrackingLocation",
+    "getAssetTrackingLocation",
+    "putAssetTrackingLocation",
+    "deleteAssetTrackingLocation",
+    "getAssetTrackingLocationHistory",
+    "getUserList",
+    "getUserListWithFilters",
+    "getUserDetail",
+    "getUserDetailById",
+    "listReportTemplates",
+    "createReport",
+    "getPersonList",
+    "createAssetTrackingPerson",
+    "getPersonDetail",
+    "putAssetTrackingPerson",
+    "deleteAssetTrackingPerson",
+    "getAssetTrackingPersonHistory",
+    "getAssetTrackingPersonsCount",
+    "getPersonDetailById",
+    "createUserFromAssetTrackingPerson",
+    "getAssetTrackingCatalogItems",
+    "createAssetTrackingCatalogItem",
+    "getAssetTrackingCatalogItem",
+    "putAssetTrackingCatalogItem",
+    "deleteAssetTrackingCatalogItem",
+    "getTasks",
+    "getTaskList",
+    "createTask",
+    "getTask",
+    "updateTask",
+    "deleteTask",
+    "updateTaskStatus",
+    "getTaskHistory",
+    "getRentalCases",
+    "createRentalCase",
+    "getRentalCase",
+    "updateRentalCase",
+    "deleteRentalCase",
+    "getRentalCaseHistory",
+    "getCategories",
+    "getAssetTrackingFieldDefinitions",
+    "postAssetTrackingFieldDefinition",
+    "getAssetTrackingFieldDefinition",
+    "putAssetTrackingFieldDefinition",
+    "getFiles",
+    "postFiles",
+    "getFile",
+    "getFileData",
+    "getFileThumbnail",
+    "postAssetTrackingObjectSuggestChubCategory",
+    "postAssetTrackingObjectSuggestChubPrice",
+    "postAssetTrackingObjectChubAdd",
+    "getItemsFromCircularityHub",
+    "getOneItemFromCircularityHub",
+    "deleteOneItemFromCircularityHub",
+    "updateOneItemFromCircularityHub",
+    "getOrdersFromCircularityHub",
+    "createOrderOfItemsForCircularityHub",
+    "getOneOrderFromCircularityHub",
+    "updateOneOrderFromCircularityHub"
+  ]
+}

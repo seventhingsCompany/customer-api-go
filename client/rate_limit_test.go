@@ -19,7 +19,7 @@ type rateLimitTransport func(*http.Request) (*http.Response, error)
 func (f rateLimitTransport) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
 
 func rateLimitHTTPClient(record func(time.Time)) *http.Client {
-	return &http.Client{Transport: rateLimitTransport(func(req *http.Request) (*http.Response, error) {
+	return &http.Client{Transport: rateLimitTransport(func(_ *http.Request) (*http.Response, error) {
 		if record != nil {
 			record(time.Now())
 		}
