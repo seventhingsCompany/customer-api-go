@@ -124,7 +124,7 @@ func (c *Client) PersonsAll(ctx context.Context, opts *models.PersonListOptions)
 func (c *Client) UsersAll(ctx context.Context, opts *models.UserListOptions) iter.Seq2[models.User, error] {
 	return paginate(ctx, derefPerPage(userPerPage(opts)), func(ctx context.Context, page int) ([]models.User, error) {
 		o := userOptionsForPage(opts, page)
-		resp, err := c.UsersList(ctx, o)
+		resp, err := c.UserListPaged(ctx, o)
 		if err != nil {
 			return nil, err
 		}

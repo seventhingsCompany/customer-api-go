@@ -21,7 +21,7 @@ func TestRoomAndLocationResponseFormats(t *testing.T) {
 					if operation == "list" {
 						payload = `{"items":[` + payload + `]}`
 					}
-					server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 						_, _ = fmt.Fprint(w, payload)
 					}))
 					defer server.Close()
@@ -34,7 +34,8 @@ func TestRoomAndLocationResponseFormats(t *testing.T) {
 					}
 					var got map[string]any
 					var err error
-					if operation == "list" {
+					switch operation {
+					case "list":
 						var items []map[string]any
 						if resource == "room" {
 							items, err = c.RoomsList(t.Context(), nil)
@@ -44,13 +45,13 @@ func TestRoomAndLocationResponseFormats(t *testing.T) {
 						if err == nil && len(items) == 1 {
 							got = items[0]
 						}
-					} else if operation == "patch" {
+					case "patch":
 						if resource == "room" {
 							got, err = c.RoomPatch(t.Context(), "resource-1", map[string]any{"name": "Office"})
 						} else {
 							got, err = c.LocationPatch(t.Context(), "resource-1", map[string]any{"name": "Office"})
 						}
-					} else {
+					default:
 						got, err = get(t.Context(), "resource-1")
 					}
 					if err != nil {

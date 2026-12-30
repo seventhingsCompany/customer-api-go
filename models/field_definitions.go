@@ -24,6 +24,8 @@ const (
 	FieldTypeBoolean FieldTypeName = "BOOLEAN"
 	// FieldTypeCategory is a category field (see Client.CategoriesList).
 	FieldTypeCategory FieldTypeName = "CATEGORY"
+	// FieldTypeCoordinates is a coordinates field.
+	FieldTypeCoordinates FieldTypeName = "COORDINATES"
 	// FieldTypeDate is a date field.
 	FieldTypeDate FieldTypeName = "DATE"
 	// FieldTypeDatetime is a datetime field.
@@ -84,6 +86,9 @@ var SystemManagedFieldKeys = map[string]bool{
 	"uuid":                               true,
 	"person_uuid":                        true,
 	"user_uuid":                          true,
+	"asset_uuid":                         true,
+	"room_uuid":                          true,
+	"location_uuid":                      true,
 	"created_at":                         true,
 	"updated_at":                         true,
 	"updated_by_user_id":                 true,

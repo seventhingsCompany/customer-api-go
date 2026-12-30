@@ -451,3 +451,18 @@ func TestFilesListDecodesNewShape(t *testing.T) {
 		t.Fatalf("files=%v err=%v query=%q", files, err, rec.Query)
 	}
 }
+
+func TestUsersAllUsesUserList(t *testing.T) {
+	var path string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path = r.URL.Path
+		_, _ = w.Write([]byte(`{"items":[]}`))
+	}))
+	defer server.Close()
+	for _, err := range newTestClient(t, server).UsersAll(t.Context(), nil) {
+		t.Fatal(err)
+	}
+	if path != "/customer-api/v1/user-list" {
+		t.Errorf("path=%s", path)
+	}
+}

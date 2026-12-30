@@ -59,3 +59,11 @@ Two packages:
 - Task sort directions: the server accepts only lowercase `asc`/`desc` (uppercase answers 400 "Value must be present in the enum"), so `TaskListPaged` lowercases whatever `SortASC`/`SortDESC` the caller used (`ListOptions.EncodeLowercaseSort`). The response echoes `sort` in UPPERCASE (`{"deadline":"DESC"}`); compare case-insensitively.
 - Overlapping rental creation still answers 400 "Rental case references are not available" on v0.21728 rather than 201 with `skipped_object_uuids`.
 - `docs/` is gitignored: `docs/openapi.json` and `docs/openapi.yaml` are local reference copies (yaml via `yaml.safe_dump(json, sort_keys=False, allow_unicode=True)`), not committed.
+
+### SDK v1.7.0 notes (keep in sync across the four SDKs)
+
+- `UpdateRentalCase` status: omitted keeps the stored one. Allowed: confirmed after requested/rejected; borrowed after confirmed/pickup_overdue; rejected after requested/confirmed/pickup_overdue; completed after borrowed/return_overdue; requested from any. Others answer 400. New rental cases always start as requested, so create has no status.
+- Task updates: an empty attachment list clears the files, an omitted one keeps them. A task reference sent without a status is read as open, so pass the stored one back.
+- `/persons` ignores `sort_by`/`order`; the SDK sends `sort[field]=ASC|DESC`. The response has `sort`, not `sort_by`/`order`.
+- `/users` ignores filters, `/user-list` honours them, so iterating all users uses `/user-list`.
+- `python3 contract/check.py` must pass. `contract/check.py` and `contract/api.json` are the same file in all four SDKs.

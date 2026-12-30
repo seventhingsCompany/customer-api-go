@@ -1,0 +1,7370 @@
+{
+ "version": "v0.21728_bddd33e23_20261210",
+ "paths": {
+  "/customer-api/v1": {
+   "get": {
+    "operationId": "pingApi",
+    "security": [],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "description": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/auth_token": {
+   "post": {
+    "operationId": "postAuthToken",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/AuthLoginRequest"
+         },
+         {
+          "$ref": "#/components/schemas/RefreshTokenRequest"
+         },
+         {
+          "$ref": "#/components/schemas/SSOAuthCodeTokenRequest"
+         }
+        ]
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/AuthLoginOrRefreshTokenFormData"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccessAndRefreshTokenResponse"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {},
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserIsNotAllowedToLoginDetail"
+        }
+       }
+      }
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteAuthTokens",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/objects": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     },
+     {
+      "$ref": "#/components/parameters/Filter"
+     },
+     {
+      "$ref": "#/components/parameters/Sorting"
+     }
+    ],
+    "operationId": "getAssetTrackingObjects",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/objects/count": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Filter"
+     }
+    ],
+    "operationId": "getAssetTrackingObjectsCount",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "count": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object": {
+   "post": {
+    "operationId": "postAssetTrackingObject",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       },
+       "Location-UUID": {
+        "schema": {
+         "type": "string",
+         "format": "uuid"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/{objectUuid}": {
+   "parameters": [
+    {
+     "name": "objectUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingObject",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "patch": {
+    "operationId": "patchAssetTrackingObject",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "finalkyDeleteAssetTrackingObject",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/by-barcode/{barcode}": {
+   "parameters": [
+    {
+     "name": "barcode",
+     "in": "path",
+     "schema": {
+      "type": "string",
+      "minLength": 1
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingObjectByBarcode",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/{objectUuid}/history": {
+   "parameters": [
+    {
+     "name": "objectUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    },
+    {
+     "$ref": "#/components/parameters/PaginationPage"
+    },
+    {
+     "$ref": "#/components/parameters/HistoryPaginationPerPage"
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingObjectHistory",
+    "deprecated": true,
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ObjectHistoryEntry"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/{objectUuid}/paged-history": {
+   "parameters": [
+    {
+     "name": "objectUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    },
+    {
+     "$ref": "#/components/parameters/PaginationPage"
+    },
+    {
+     "$ref": "#/components/parameters/HistoryPaginationPerPage"
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingObjectPagedHistory",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "items",
+          "page",
+          "per_page",
+          "has_more"
+         ],
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ObjectHistoryEntry"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "has_more": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/{objectUuid}/comments": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/ObjectCommentObjectUuid"
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingObjectComments",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     }
+    ],
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ObjectComment"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postAssetTrackingObjectComment",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObjectCommentInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location-UUID": {
+        "schema": {
+         "type": "string",
+         "format": "uuid"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/{objectUuid}/comments/{commentUuid}": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/ObjectCommentObjectUuid"
+    },
+    {
+     "$ref": "#/components/parameters/ObjectCommentUuid"
+    }
+   ],
+   "delete": {
+    "operationId": "deleteAssetTrackingObjectComment",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/{objectUuid}/comments/{commentUuid}/resolution": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/ObjectCommentObjectUuid"
+    },
+    {
+     "$ref": "#/components/parameters/ObjectCommentUuid"
+    }
+   ],
+   "put": {
+    "operationId": "putAssetTrackingObjectCommentResolution",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteAssetTrackingObjectCommentResolution",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/{objectUuid}/archive": {
+   "parameters": [
+    {
+     "name": "objectUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "post": {
+    "operationId": "archiveAssetTrackingObject",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/{objectUuid}/unarchive": {
+   "parameters": [
+    {
+     "name": "objectUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "post": {
+    "operationId": "unarchiveAssetTrackingObject",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/{objectUuid}/add-file": {
+   "parameters": [
+    {
+     "name": "objectUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "post": {
+    "operationId": "addFileToObjectsFieldDefinition",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "field-key": {
+           "type": "string"
+          },
+          "file-uuid": {
+           "$ref": "#/components/schemas/Uuid"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {},
+     "207": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/object/{objectUuid}/remove-file": {
+   "parameters": [
+    {
+     "name": "objectUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "post": {
+    "operationId": "removeFileFromObjectsFieldDefinition",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "field-key": {
+           "type": "string"
+          },
+          "file-uuid": {
+           "$ref": "#/components/schemas/Uuid"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {},
+     "207": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/rooms": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     }
+    ],
+    "operationId": "getAssetTrackingRooms",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/rooms/count": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Filter"
+     }
+    ],
+    "operationId": "getAssetTrackingRoomsCount",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "count": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/room": {
+   "post": {
+    "operationId": "postAssetTrackingRoom",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       },
+       "Location-UUID": {
+        "schema": {
+         "type": "uuid"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/room/{roomUuid}": {
+   "parameters": [
+    {
+     "name": "roomUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingRoom",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "patch": {
+    "operationId": "putAssetTrackingRoom",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteAssetTrackingRoom",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/room/{roomUuid}/history": {
+   "parameters": [
+    {
+     "name": "roomUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    },
+    {
+     "$ref": "#/components/parameters/PaginationPage"
+    },
+    {
+     "$ref": "#/components/parameters/HistoryPaginationPerPage"
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingRoomHistory",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/RoomHistoryEntry"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/locations": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     }
+    ],
+    "operationId": "getAssetTrackingLocations",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/locations/count": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Filter"
+     }
+    ],
+    "operationId": "getAssetTrackingLocationsCount",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "count": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/location": {
+   "post": {
+    "operationId": "postAssetTrackingLocation",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       },
+       "Location-UUID": {
+        "schema": {
+         "type": "uuid"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/location/{locationUuid}": {
+   "parameters": [
+    {
+     "name": "locationUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingLocation",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "patch": {
+    "operationId": "putAssetTrackingLocation",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteAssetTrackingLocation",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/location/{locationUuid}/history": {
+   "parameters": [
+    {
+     "name": "locationUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    },
+    {
+     "$ref": "#/components/parameters/PaginationPage"
+    },
+    {
+     "$ref": "#/components/parameters/HistoryPaginationPerPage"
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingLocationHistory",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/LocationHistoryEntry"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/users": {
+   "get": {
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 1,
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 50,
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "sort_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "email"
+       ],
+       "default": "id"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "ASC",
+        "desc",
+        "DESC"
+       ],
+       "default": "asc"
+      }
+     }
+    ],
+    "deprecated": true,
+    "operationId": "getUserList",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/User"
+           },
+           "minItems": 0,
+           "maxItems": 1000
+          },
+          "page": {
+           "type": "integer",
+           "format": "int32",
+           "default": 1,
+           "minimum": 1,
+           "maximum": 10000
+          },
+          "per_page": {
+           "type": "integer",
+           "format": "int32",
+           "default": 50,
+           "minimum": 1,
+           "maximum": 1000
+          },
+          "sort_by": {
+           "type": "string",
+           "enum": [
+            "id",
+            "email"
+           ],
+           "default": "id"
+          },
+          "order": {
+           "type": "string",
+           "enum": [
+            "asc",
+            "desc"
+           ],
+           "default": "asc"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/user-list": {
+   "get": {
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 1,
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 50,
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "sort_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "email",
+        "firstname",
+        "lastname"
+       ],
+       "default": "id"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "ASC",
+        "desc",
+        "DESC"
+       ],
+       "default": "asc"
+      }
+     },
+     {
+      "name": "filter",
+      "in": "query",
+      "required": false,
+      "style": "deepObject",
+      "schema": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     }
+    ],
+    "operationId": "getUserListWithFilters",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/User"
+           },
+           "minItems": 0,
+           "maxItems": 1000
+          },
+          "page": {
+           "type": "integer",
+           "format": "int32",
+           "default": 1,
+           "minimum": 1,
+           "maximum": 10000
+          },
+          "per_page": {
+           "type": "integer",
+           "format": "int32",
+           "default": 50,
+           "minimum": 1,
+           "maximum": 1000
+          },
+          "sort_by": {
+           "type": "string",
+           "enum": [
+            "id",
+            "email",
+            "firstname",
+            "lastname"
+           ],
+           "default": "id"
+          },
+          "order": {
+           "type": "string",
+           "enum": [
+            "asc",
+            "desc"
+           ],
+           "default": "asc"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/user/{userUuid}": {
+   "parameters": [
+    {
+     "name": "userUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getUserDetail",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/User"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/user/by-id/{userId}": {
+   "parameters": [
+    {
+     "name": "userId",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/UserId"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getUserDetailById",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/User"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/report-template": {
+   "get": {
+    "operationId": "listReportTemplates",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ReportTemplate"
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/report": {
+   "post": {
+    "operationId": "createReport",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateReport"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/persons": {
+   "get": {
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 1,
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "default": 50,
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "sort_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "id"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "ASC",
+        "desc",
+        "DESC"
+       ],
+       "default": "asc"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/Filter"
+     },
+     {
+      "name": "quick_search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "operationId": "getPersonList",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Person"
+           },
+           "minItems": 0,
+           "maxItems": 1000
+          },
+          "page": {
+           "type": "integer",
+           "format": "int32",
+           "default": 1,
+           "minimum": 1,
+           "maximum": 10000
+          },
+          "per_page": {
+           "type": "integer",
+           "format": "int32",
+           "default": 50,
+           "minimum": 1,
+           "maximum": 1000
+          },
+          "sort_by": {
+           "type": "string",
+           "default": "id"
+          },
+          "order": {
+           "type": "string",
+           "enum": [
+            "asc",
+            "desc"
+           ],
+           "default": "asc"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/person": {
+   "post": {
+    "operationId": "createAssetTrackingPerson",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreatePerson"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       },
+       "Location-UUID": {
+        "schema": {
+         "type": "uuid"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/person/{personUuid}": {
+   "parameters": [
+    {
+     "name": "personUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getPersonDetail",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Person"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "patch": {
+    "operationId": "putAssetTrackingPerson",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteAssetTrackingPerson",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/person/{personUuid}/history": {
+   "parameters": [
+    {
+     "name": "personUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    },
+    {
+     "$ref": "#/components/parameters/PaginationPage"
+    },
+    {
+     "$ref": "#/components/parameters/HistoryPaginationPerPage"
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingPersonHistory",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/PersonHistoryEntry"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/persons/count": {
+   "get": {
+    "operationId": "getAssetTrackingPersonsCount",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "count": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/person/by-id/{personId}": {
+   "parameters": [
+    {
+     "name": "personId",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/PersonId"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getPersonDetailById",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Person"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/persons/create-user": {
+   "post": {
+    "operationId": "createUserFromAssetTrackingPerson",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "filter": {
+          "$ref": "#/components/schemas/Filter"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/catalog-items": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     },
+     {
+      "$ref": "#/components/parameters/Filter"
+     },
+     {
+      "$ref": "#/components/parameters/Sorting"
+     }
+    ],
+    "operationId": "getAssetTrackingCatalogItems",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/CatalogItem"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          },
+          "sort": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/catalog-item": {
+   "post": {
+    "operationId": "createAssetTrackingCatalogItem",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateCatalogItem"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       },
+       "Location-UUID": {
+        "schema": {
+         "type": "uuid"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/catalog-item/{catalogItemUuid}": {
+   "parameters": [
+    {
+     "name": "catalogItemUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingCatalogItem",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CatalogItem"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "put": {
+    "operationId": "putAssetTrackingCatalogItem",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateCatalogItem"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteAssetTrackingCatalogItem",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/task-management/tasks": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/TaskStatusFilter"
+     },
+     {
+      "$ref": "#/components/parameters/TaskDeadlineFromFilter"
+     },
+     {
+      "$ref": "#/components/parameters/TaskDeadlineToFilter"
+     },
+     {
+      "$ref": "#/components/parameters/TaskAssigneeFilter"
+     },
+     {
+      "$ref": "#/components/parameters/TaskAuthorFilter"
+     },
+     {
+      "$ref": "#/components/parameters/TaskReferenceTypeFilter"
+     }
+    ],
+    "deprecated": true,
+    "operationId": "getTasks",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Task"
+         },
+         "minItems": 0,
+         "maxItems": 10000
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/task-management/task-list": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     },
+     {
+      "name": "filter",
+      "in": "query",
+      "required": false,
+      "style": "deepObject",
+      "schema": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "style": "deepObject",
+      "schema": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string",
+        "enum": [
+         "asc",
+         "desc"
+        ]
+       }
+      }
+     }
+    ],
+    "operationId": "getTaskList",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Task"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          },
+          "sort": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/task-management/task": {
+   "post": {
+    "operationId": "createTask",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateTask"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       },
+       "Location-UUID": {
+        "schema": {
+         "type": "uuid"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/task-management/task/{taskUuid}": {
+   "parameters": [
+    {
+     "in": "path",
+     "name": "taskUuid",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "format": "uuid"
+     }
+    }
+   ],
+   "get": {
+    "operationId": "getTask",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Task"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "put": {
+    "operationId": "updateTask",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateTask"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteTask",
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/task-management/task/{taskUuid}/status": {
+   "parameters": [
+    {
+     "in": "path",
+     "name": "taskUuid",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "format": "uuid"
+     }
+    }
+   ],
+   "put": {
+    "operationId": "updateTaskStatus",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "$ref": "#/components/schemas/TaskStatus"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {},
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/task-management/task/{taskUuid}/history": {
+   "parameters": [
+    {
+     "in": "path",
+     "name": "taskUuid",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    {
+     "$ref": "#/components/parameters/PaginationPage"
+    },
+    {
+     "$ref": "#/components/parameters/HistoryPaginationPerPage"
+    }
+   ],
+   "get": {
+    "operationId": "getTaskHistory",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/TaskHistoryEntry"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/rental-management/rental-cases": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Filter"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     },
+     {
+      "$ref": "#/components/parameters/Sorting"
+     }
+    ],
+    "operationId": "getRentalCases",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/RentalCase"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         },
+         "minItems": 0,
+         "maxItems": 10000
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/rental-management/rental-case": {
+   "post": {
+    "operationId": "createRentalCase",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateRentalCase"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       },
+       "Location-UUID": {
+        "schema": {
+         "type": "uuid"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "skipped_object_uuids": {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "format": "uuid"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/rental-management/rental-case/{rentalCaseUuid}": {
+   "parameters": [
+    {
+     "in": "path",
+     "name": "rentalCaseUuid",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "format": "uuid"
+     }
+    }
+   ],
+   "get": {
+    "operationId": "getRentalCase",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RentalCase"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "put": {
+    "operationId": "updateRentalCase",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateRentalCase"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteRentalCase",
+    "responses": {
+     "204": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/rental-management/rental-case/{rentalCaseUuid}/history": {
+   "parameters": [
+    {
+     "in": "path",
+     "name": "rentalCaseUuid",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    {
+     "$ref": "#/components/parameters/PaginationPage"
+    },
+    {
+     "$ref": "#/components/parameters/HistoryPaginationPerPage"
+    }
+   ],
+   "get": {
+    "operationId": "getRentalCaseHistory",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/RentalCaseHistoryEntry"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/categories": {
+   "get": {
+    "operationId": "getCategories",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     }
+    ],
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "uuid": {
+              "type": "string",
+              "format": "uuid"
+             },
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "position": {
+              "type": "integer"
+             }
+            },
+            "required": [
+             "uuid",
+             "id",
+             "name",
+             "position"
+            ]
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/asset-tracking/{template}/field-definitions": {
+   "parameters": [
+    {
+     "in": "path",
+     "name": "template",
+     "required": true,
+     "schema": {
+      "$ref": "#/components/schemas/AssetTrackingTemplate"
+     }
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingFieldDefinitions",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/FieldDefinition"
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/asset-tracking/{template}/field-definition": {
+   "parameters": [
+    {
+     "in": "path",
+     "name": "template",
+     "required": true,
+     "schema": {
+      "$ref": "#/components/schemas/AssetTrackingTemplate"
+     }
+    }
+   ],
+   "post": {
+    "operationId": "postAssetTrackingFieldDefinition",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateFieldDefinition"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       },
+       "Location-UUID": {
+        "schema": {
+         "type": "uuid"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/asset-tracking/{template}/field-definition/{fieldDefinitionUuid}": {
+   "parameters": [
+    {
+     "in": "path",
+     "name": "template",
+     "required": true,
+     "schema": {
+      "$ref": "#/components/schemas/AssetTrackingTemplate"
+     }
+    },
+    {
+     "in": "path",
+     "name": "fieldDefinitionUuid",
+     "required": true,
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     }
+    }
+   ],
+   "get": {
+    "operationId": "getAssetTrackingFieldDefinition",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FieldDefinition"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "put": {
+    "operationId": "putAssetTrackingFieldDefinition",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FieldDefinition"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/files": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     },
+     {
+      "name": "filter",
+      "in": "query",
+      "required": false,
+      "style": "deepObject",
+      "schema": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     }
+    ],
+    "operationId": "getFiles",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/File"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/file": {
+   "post": {
+    "operationId": "postFiles",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateFile"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       },
+       "Location-UUID": {
+        "schema": {
+         "type": "uuid"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/file/{fileUuid}": {
+   "parameters": [
+    {
+     "name": "fileUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getFile",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/File"
+        }
+       }
+      },
+      "links": {
+       "data": {
+        "operationId": "getFileData",
+        "parameters": {
+         "fileUuid": "$request.path.fileUuid"
+        }
+       },
+       "thumbnail": {
+        "operationId": "getFileThumbnail",
+        "parameters": {
+         "fileUuid": "$request.path.fileUuid"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/file/{fileUuid}/data": {
+   "parameters": [
+    {
+     "name": "fileUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getFileData",
+    "responses": {
+     "200": {
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "$ref": "#/components/schemas/FileData"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/file/{fileUuid}/thumbnail": {
+   "parameters": [
+    {
+     "name": "fileUuid",
+     "in": "path",
+     "schema": {
+      "$ref": "#/components/schemas/Uuid"
+     },
+     "required": true
+    }
+   ],
+   "get": {
+    "operationId": "getFileThumbnail",
+    "parameters": [
+     {
+      "name": "width",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2000
+      }
+     },
+     {
+      "name": "height",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "$ref": "#/components/schemas/FileData"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/circularity-hub/suggest-category": {
+   "post": {
+    "operationId": "postAssetTrackingObjectSuggestChubCategory",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FilterObject"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ObjectUuidCategoryMap"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/circularity-hub/suggest-rest-price": {
+   "post": {
+    "operationId": "postAssetTrackingObjectSuggestChubPrice",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObjectUuidCategoryMap"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ObjectUuidPriceMap"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/circularity-hub/add-objects-to-circularity-hub": {
+   "post": {
+    "operationId": "postAssetTrackingObjectChubAdd",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObjectUuidPriceAndCategoryMap"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/circularity-hub/items": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     },
+     {
+      "$ref": "#/components/parameters/Filter"
+     },
+     {
+      "$ref": "#/components/parameters/Sorting"
+     }
+    ],
+    "operationId": "getItemsFromCircularityHub",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/CircularityHubItemFieldsWithValues"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/circularity-hub/item/{identifier}": {
+   "get": {
+    "parameters": [
+     {
+      "name": "identifier",
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true
+     }
+    ],
+    "operationId": "getOneItemFromCircularityHub",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CircularityHubItemFieldsWithValues"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteOneItemFromCircularityHub",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "identifier",
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true
+     }
+    ],
+    "responses": {
+     "204": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "patch": {
+    "operationId": "updateOneItemFromCircularityHub",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "identifier",
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/circularity-hub/orders": {
+   "get": {
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/PaginationPage"
+     },
+     {
+      "$ref": "#/components/parameters/PaginationPerPage"
+     },
+     {
+      "$ref": "#/components/parameters/Filter"
+     },
+     {
+      "$ref": "#/components/parameters/Sorting"
+     }
+    ],
+    "operationId": "getOrdersFromCircularityHub",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/CircularityHubOrder"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "per_page": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createOrderOfItemsForCircularityHub",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "headers": {
+       "Location": {
+        "schema": {
+         "type": "string"
+        }
+       },
+       "Location-ID": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  },
+  "/customer-api/v1/circularity-hub/order/{identifier}": {
+   "get": {
+    "parameters": [
+     {
+      "name": "identifier",
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true
+     }
+    ],
+    "operationId": "getOneOrderFromCircularityHub",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CircularityHubOrder"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   },
+   "patch": {
+    "operationId": "updateOneOrderFromCircularityHub",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "identifier",
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {},
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/UnauthorizedError"
+     },
+     "403": {
+      "$ref": "#/components/responses/ForbiddenError"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFoundError"
+     },
+     "406": {
+      "$ref": "#/components/responses/NotAcceptableError"
+     },
+     "422": {
+      "$ref": "#/components/responses/UnprocessableEntity"
+     },
+     "500": {
+      "$ref": "#/components/responses/InternalServerError"
+     }
+    }
+   }
+  }
+ },
+ "schemas": {
+  "Uuid": {
+   "type": "string",
+   "format": "uuid",
+   "nullable": false
+  },
+  "ReportTemplate": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "uuid": {
+     "$ref": "#/components/schemas/Uuid"
+    },
+    "name": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "uuid",
+    "name"
+   ]
+  },
+  "CreateReport": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "report_template_uuid": {
+     "$ref": "#/components/schemas/Uuid"
+    },
+    "object_uuids": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/components/schemas/Uuid"
+     }
+    }
+   },
+   "required": [
+    "report_template_uuid",
+    "object_uuids"
+   ]
+  },
+  "AuthLoginRequest": {
+   "type": "object",
+   "properties": {
+    "username": {
+     "type": "string",
+     "minLength": 1
+    },
+    "password": {
+     "type": "string",
+     "minLength": 1
+    },
+    "client_id": {
+     "type": "string"
+    },
+    "grant_type": {
+     "enum": [
+      "password"
+     ]
+    }
+   },
+   "required": [
+    "username",
+    "password",
+    "client_id"
+   ]
+  },
+  "RefreshTokenRequest": {
+   "type": "object",
+   "properties": {
+    "refresh_token": {
+     "type": "string"
+    },
+    "client_id": {
+     "type": "string"
+    },
+    "grant_type": {
+     "enum": [
+      "refresh_token"
+     ]
+    }
+   },
+   "required": [
+    "refresh_token",
+    "client_id",
+    "grant_type"
+   ]
+  },
+  "SSOAuthCodeTokenRequest": {
+   "type": "object",
+   "properties": {
+    "provider_name": {
+     "$ref": "#/components/schemas/SSOProviderName"
+    },
+    "app_target": {
+     "$ref": "#/components/schemas/SSOAppTarget"
+    },
+    "auth_code": {
+     "type": "string",
+     "minLength": 1
+    },
+    "client_id": {
+     "type": "string"
+    },
+    "grant_type": {
+     "enum": [
+      "sso_auth_code"
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "provider_name",
+    "auth_code",
+    "client_id",
+    "grant_type"
+   ]
+  },
+  "AuthLoginOrRefreshTokenFormData": {
+   "type": "object",
+   "properties": {
+    "username": {
+     "type": "string"
+    },
+    "password": {
+     "type": "string"
+    },
+    "refresh_token": {
+     "type": "string"
+    },
+    "code": {
+     "type": "string"
+    },
+    "code_verifier": {
+     "type": "string"
+    },
+    "redirect_uri": {
+     "type": "string"
+    },
+    "client_id": {
+     "type": "string"
+    },
+    "grant_type": {
+     "enum": [
+      "password",
+      "refresh_token",
+      "authorization_code"
+     ]
+    }
+   },
+   "required": [
+    "client_id"
+   ]
+  },
+  "AccessAndRefreshTokenResponse": {
+   "type": "object",
+   "properties": {
+    "access_token": {
+     "type": "string"
+    },
+    "expires_in": {
+     "type": "integer"
+    },
+    "token_type": {
+     "type": "string"
+    },
+    "scope": {
+     "type": "string",
+     "nullable": true
+    },
+    "refresh_token": {
+     "type": "string"
+    },
+    "user_id": {
+     "type": "integer"
+    }
+   }
+  },
+  "UserIsNotAllowedToLoginDetail": {
+   "type": "object",
+   "properties": {
+    "detail": {
+     "type": "string",
+     "enum": [
+      "LoginDeactivated",
+      "Banned",
+      "EmailUnconfirmed",
+      "Inactive",
+      "OnlySSOLoginAllowed"
+     ]
+    }
+   }
+  },
+  "SSOProviderName": {
+   "type": "string",
+   "enum": [
+    "azure-open-id-connect",
+    "google-open-id-connect",
+    "one-login-open-id-connect"
+   ]
+  },
+  "SSOAppTarget": {
+   "type": "string",
+   "enum": [
+    "web",
+    "mobile"
+   ]
+  },
+  "AssetTrackingFieldsWithValues": {
+   "type": "object",
+   "additionalProperties": true
+  },
+  "RoomHistoryEntry": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "room_uuid": {
+     "type": "string"
+    },
+    "user_uuid": {
+     "type": "string"
+    },
+    "occurred_at": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "event_name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "details": {
+     "type": "string"
+    }
+   }
+  },
+  "LocationHistoryEntry": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "location_uuid": {
+     "type": "string"
+    },
+    "user_uuid": {
+     "type": "string"
+    },
+    "occurred_at": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "event_name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "details": {
+     "type": "string"
+    }
+   }
+  },
+  "PersonHistoryEntry": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "person_uuid": {
+     "type": "string"
+    },
+    "user_uuid": {
+     "type": "string"
+    },
+    "occurred_at": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "event_name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "details": {
+     "type": "string"
+    }
+   }
+  },
+  "TaskHistoryEntry": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "task_uuid": {
+     "type": "string"
+    },
+    "user_uuid": {
+     "type": "string"
+    },
+    "occurred_at": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "event_name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "details": {
+     "type": "string"
+    }
+   }
+  },
+  "RentalCaseHistoryEntry": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "rental_case_uuid": {
+     "type": "string"
+    },
+    "user_uuid": {
+     "type": "string"
+    },
+    "occurred_at": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "event_name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "details": {
+     "type": "string"
+    }
+   }
+  },
+  "ObjectComment": {
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "text": {
+     "type": "string"
+    },
+    "written_at": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "author": {
+     "type": "object",
+     "properties": {
+      "uuid": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "name": {
+       "type": "string",
+       "nullable": true
+      }
+     },
+     "required": [
+      "uuid",
+      "name"
+     ]
+    },
+    "resolution": {
+     "type": "object",
+     "nullable": true,
+     "properties": {
+      "at": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "by": {
+       "type": "object",
+       "properties": {
+        "uuid": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "name": {
+         "type": "string",
+         "nullable": true
+        }
+       },
+       "required": [
+        "uuid",
+        "name"
+       ]
+      }
+     },
+     "required": [
+      "at",
+      "by"
+     ]
+    }
+   },
+   "required": [
+    "uuid",
+    "text",
+    "written_at",
+    "author",
+    "resolution"
+   ]
+  },
+  "ObjectCommentInput": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "text": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "text"
+   ]
+  },
+  "ObjectHistoryEntry": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "type": {
+     "type": "string",
+     "enum": [
+      "asset",
+      "task",
+      "rental_case",
+      "object_merge"
+     ]
+    },
+    "date": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "properties": {
+     "type": "object",
+     "additionalProperties": true
+    }
+   }
+  },
+  "CreateLocation": {
+   "type": "object",
+   "properties": {
+    "fields": {
+     "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+    }
+   },
+   "required": [
+    "fields"
+   ]
+  },
+  "Location": {
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "$ref": "#/components/schemas/Uuid"
+    },
+    "fields": {
+     "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+    }
+   },
+   "required": [
+    "uuid",
+    "fields"
+   ]
+  },
+  "UserList": {
+   "type": "array",
+   "items": {
+    "$ref": "#/components/schemas/User"
+   }
+  },
+  "User": {
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "type": "string",
+     "nullable": false
+    },
+    "id": {
+     "$ref": "#/components/schemas/UserId"
+    },
+    "email": {
+     "type": "string"
+    },
+    "firstname": {
+     "type": "string",
+     "nullable": true
+    },
+    "lastname": {
+     "type": "string",
+     "nullable": true
+    },
+    "display_name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "UserId": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 9007199254740992
+  },
+  "Person": {
+   "allOf": [
+    {
+     "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+    }
+   ]
+  },
+  "PersonId": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 9007199254740992
+  },
+  "CreatePerson": {
+   "type": "object",
+   "properties": {
+    "fields": {
+     "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+    }
+   },
+   "required": [
+    "fields"
+   ]
+  },
+  "CatalogItem": {
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "$ref": "#/components/schemas/Uuid"
+    },
+    "fields": {
+     "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+    }
+   },
+   "required": [
+    "uuid",
+    "fields"
+   ]
+  },
+  "CreateCatalogItem": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "fields": {
+     "$ref": "#/components/schemas/AssetTrackingFieldsWithValues"
+    }
+   },
+   "required": [
+    "fields"
+   ]
+  },
+  "CreateTask": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "comment": {
+     "type": "string",
+     "nullable": true
+    },
+    "deadline": {
+     "type": "string",
+     "format": "date"
+    },
+    "reminders": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/TaskTimeInterval"
+     },
+     "minItems": 0,
+     "maxItems": 2
+    },
+    "recurring_schedule": {
+     "type": "object",
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/TaskTimeInterval"
+      }
+     ],
+     "nullable": true
+    },
+    "assignees": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "minItems": 1,
+     "maxItems": 1
+    },
+    "references": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/TaskReference"
+     }
+    },
+    "attachments": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "minItems": 0
+    },
+    "tags": {
+     "$ref": "#/components/schemas/Tags"
+    },
+    "notify": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "title",
+    "deadline",
+    "assignees",
+    "references",
+    "recurring_schedule"
+   ]
+  },
+  "UpdateTask": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "uuid": {
+     "type": "string",
+     "format": "uuid",
+     "readOnly": true
+    },
+    "title": {
+     "type": "string"
+    },
+    "comment": {
+     "type": "string",
+     "nullable": true
+    },
+    "deadline": {
+     "type": "string",
+     "format": "date"
+    },
+    "reminders": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/TaskTimeInterval"
+     },
+     "minItems": 0,
+     "maxItems": 2
+    },
+    "recurring_schedule": {
+     "type": "object",
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/TaskTimeInterval"
+      }
+     ],
+     "nullable": true
+    },
+    "assignees": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "minItems": 1,
+     "maxItems": 1
+    },
+    "references": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/TaskReference"
+     }
+    },
+    "attachments": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "minItems": 0
+    },
+    "tags": {
+     "nullable": true,
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/Tags"
+      }
+     ]
+    },
+    "notify": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "title",
+    "deadline",
+    "assignees",
+    "references",
+    "recurring_schedule"
+   ]
+  },
+  "Task": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "uuid": {
+     "type": "string",
+     "format": "uuid",
+     "readOnly": true
+    },
+    "status": {
+     "readOnly": true,
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/TaskStatus"
+      }
+     ]
+    },
+    "author": {
+     "type": "string",
+     "format": "uuid",
+     "readOnly": true
+    },
+    "title": {
+     "type": "string"
+    },
+    "comment": {
+     "type": "string",
+     "nullable": true
+    },
+    "deadline": {
+     "type": "string",
+     "format": "date"
+    },
+    "created_at": {
+     "type": "string",
+     "format": "date-time",
+     "readOnly": true
+    },
+    "reminders": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/TaskTimeInterval"
+     },
+     "minItems": 0,
+     "maxItems": 2
+    },
+    "recurring_schedule": {
+     "type": "object",
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/TaskTimeInterval"
+      }
+     ],
+     "nullable": true
+    },
+    "assignees": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "minItems": 1,
+     "maxItems": 1
+    },
+    "references": {
+     "readOnly": true,
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/TaskReference"
+     }
+    },
+    "attachments": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/TaskAttachmentFile"
+     },
+     "minItems": 0
+    },
+    "tags": {
+     "$ref": "#/components/schemas/Tags"
+    },
+    "slug": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "uuid",
+    "status",
+    "author",
+    "title",
+    "deadline",
+    "assignees",
+    "references",
+    "reminders",
+    "recurring_schedule",
+    "attachments",
+    "tags",
+    "slug"
+   ]
+  },
+  "TaskReference": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "$ref": "#/components/schemas/TaskReferenceType"
+    },
+    "uuid": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "name": {
+     "type": "string",
+     "readOnly": true
+    },
+    "id": {
+     "type": "integer",
+     "readOnly": true
+    },
+    "may_open": {
+     "type": "boolean",
+     "readOnly": true
+    },
+    "status": {
+     "$ref": "#/components/schemas/TaskReferenceStatus"
+    }
+   },
+   "required": [
+    "type",
+    "uuid"
+   ]
+  },
+  "TaskAttachmentFile": {
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "$ref": "#/components/schemas/Uuid"
+    },
+    "name": {
+     "$ref": "#/components/schemas/FileName"
+    },
+    "type": {
+     "$ref": "#/components/schemas/FileType"
+    },
+    "size": {
+     "$ref": "#/components/schemas/FileSize"
+    },
+    "data_uri": {
+     "$ref": "#/components/schemas/FileUri"
+    },
+    "thumbnail_uri": {
+     "$ref": "#/components/schemas/FileUri"
+    }
+   }
+  },
+  "TaskStatus": {
+   "type": "string",
+   "enum": [
+    "open",
+    "closed"
+   ]
+  },
+  "TaskReferenceType": {
+   "type": "string",
+   "enum": [
+    "asset"
+   ]
+  },
+  "TaskReferenceStatus": {
+   "type": "string",
+   "enum": [
+    "open",
+    "done"
+   ]
+  },
+  "TaskTimeInterval": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "unit": {
+     "type": "string",
+     "enum": [
+      "days",
+      "weeks",
+      "months",
+      "years"
+     ]
+    },
+    "value": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "unit",
+    "value"
+   ]
+  },
+  "CreateRentalCase": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "requested",
+      "confirmed",
+      "borrowed",
+      "rejected",
+      "completed",
+      "return_overdue",
+      "pickup_overdue"
+     ]
+    },
+    "title": {
+     "type": "string"
+    },
+    "references": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/RentalCaseReference"
+     },
+     "minItems": 1,
+     "maxItems": 100
+    },
+    "is_full_day": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "issue_at": {
+     "type": "string",
+     "format": "date-time",
+     "nullable": true
+    },
+    "due_at": {
+     "type": "string",
+     "format": "date-time",
+     "nullable": true
+    },
+    "issue_date": {
+     "type": "string",
+     "format": "date"
+    },
+    "issue_date_reminder": {
+     "type": "object",
+     "nullable": true,
+     "additionalProperties": false,
+     "properties": {
+      "unit": {
+       "type": "string",
+       "enum": [
+        "days",
+        "weeks",
+        "months",
+        "years"
+       ]
+      },
+      "value": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "unit",
+      "value"
+     ]
+    },
+    "due_date": {
+     "type": "string",
+     "format": "date"
+    },
+    "due_date_reminder": {
+     "type": "object",
+     "nullable": true,
+     "additionalProperties": false,
+     "properties": {
+      "unit": {
+       "type": "string",
+       "enum": [
+        "days",
+        "weeks",
+        "months",
+        "years"
+       ]
+      },
+      "value": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "unit",
+      "value"
+     ]
+    },
+    "responsible_user_uuid": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "renter": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "type": "string",
+       "enum": [
+        "plain",
+        "user"
+       ]
+      },
+      "value": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "value"
+     ]
+    },
+    "comment": {
+     "type": "string",
+     "nullable": true
+    },
+    "attachments": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "minItems": 0
+    },
+    "tags": {
+     "nullable": true,
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/Tags"
+      }
+     ]
+    },
+    "notify": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "title",
+    "references",
+    "issue_date",
+    "due_date",
+    "responsible_user_uuid",
+    "renter",
+    "attachments"
+   ]
+  },
+  "RentalCase": {
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "requested",
+      "confirmed",
+      "borrowed",
+      "rejected",
+      "completed",
+      "return_overdue",
+      "pickup_overdue"
+     ]
+    },
+    "title": {
+     "type": "string"
+    },
+    "references": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/RentalCaseReference"
+     },
+     "minItems": 1,
+     "maxItems": 100
+    },
+    "is_full_day": {
+     "type": "boolean"
+    },
+    "issue_at": {
+     "type": "string",
+     "format": "date-time",
+     "nullable": true
+    },
+    "due_at": {
+     "type": "string",
+     "format": "date-time",
+     "nullable": true
+    },
+    "issue_date": {
+     "type": "string",
+     "format": "date"
+    },
+    "issue_date_reminder": {
+     "type": "object",
+     "nullable": true,
+     "additionalProperties": false,
+     "properties": {
+      "unit": {
+       "type": "string",
+       "enum": [
+        "days",
+        "weeks",
+        "months",
+        "years"
+       ]
+      },
+      "value": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "unit",
+      "value"
+     ]
+    },
+    "due_date": {
+     "type": "string",
+     "format": "date"
+    },
+    "due_date_reminder": {
+     "type": "object",
+     "nullable": true,
+     "additionalProperties": false,
+     "properties": {
+      "unit": {
+       "type": "string",
+       "enum": [
+        "days",
+        "weeks",
+        "months",
+        "years"
+       ]
+      },
+      "value": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "unit",
+      "value"
+     ]
+    },
+    "responsible_user_uuid": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "renter": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "type": "string",
+       "enum": [
+        "plain",
+        "user"
+       ]
+      },
+      "value": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "value"
+     ]
+    },
+    "comment": {
+     "type": "string",
+     "nullable": true
+    },
+    "attachments": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/RentalCaseAttachmentFile"
+     },
+     "minItems": 0
+    },
+    "tags": {
+     "$ref": "#/components/schemas/Tags"
+    },
+    "notify": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "uuid",
+    "status",
+    "title",
+    "references",
+    "is_full_day",
+    "issue_date",
+    "issue_at",
+    "due_date",
+    "due_at",
+    "responsible_user_uuid",
+    "attachments",
+    "tags",
+    "notify"
+   ]
+  },
+  "Tags": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 64
+   }
+  },
+  "RentalCaseReference": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "$ref": "#/components/schemas/RentalCaseReferenceType"
+    },
+    "uuid": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "name": {
+     "type": "string",
+     "readOnly": true
+    },
+    "id": {
+     "type": "integer",
+     "readOnly": true
+    },
+    "may_open": {
+     "type": "boolean",
+     "readOnly": true
+    }
+   },
+   "required": [
+    "type",
+    "uuid"
+   ]
+  },
+  "RentalCaseReferenceType": {
+   "type": "string",
+   "enum": [
+    "asset"
+   ]
+  },
+  "RentalCaseAttachmentFile": {
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "$ref": "#/components/schemas/Uuid"
+    },
+    "name": {
+     "$ref": "#/components/schemas/FileName"
+    },
+    "type": {
+     "$ref": "#/components/schemas/FileType"
+    },
+    "size": {
+     "$ref": "#/components/schemas/FileSize"
+    },
+    "data_uri": {
+     "$ref": "#/components/schemas/FileUri"
+    },
+    "thumbnail_uri": {
+     "$ref": "#/components/schemas/FileUri"
+    }
+   }
+  },
+  "AssetTrackingTemplate": {
+   "enum": [
+    "asset",
+    "room",
+    "person"
+   ]
+  },
+  "CreateFieldDefinition": {
+   "type": "object",
+   "allOf": [
+    {
+     "$ref": "#/components/schemas/FieldDefinitionTemplate"
+    }
+   ],
+   "required": [
+    "field_type",
+    "label",
+    "default_value",
+    "possible_values",
+    "attributes",
+    "relations"
+   ]
+  },
+  "FieldDefinitionTemplate": {
+   "type": "object",
+   "properties": {
+    "field_type": {
+     "$ref": "#/components/schemas/FieldDefinitionFieldType"
+    },
+    "label": {
+     "$ref": "#/components/schemas/FieldDefinitionLabel"
+    },
+    "comment": {
+     "$ref": "#/components/schemas/FieldDefinitionComment"
+    },
+    "default_value": {
+     "$ref": "#/components/schemas/FieldDefinitionDefaultValue"
+    },
+    "possible_values": {
+     "$ref": "#/components/schemas/FieldDefinitionPossibleValues"
+    },
+    "attributes": {
+     "$ref": "#/components/schemas/FieldDefinitionAttributes"
+    },
+    "relations": {
+     "$ref": "#/components/schemas/FieldDefinitionRelations"
+    }
+   },
+   "required": [
+    "field_type",
+    "label",
+    "attributes",
+    "relations"
+   ]
+  },
+  "FieldDefinition": {
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "$ref": "#/components/schemas/Uuid"
+    },
+    "field_key": {
+     "$ref": "#/components/schemas/FieldDefinitionFieldKey"
+    },
+    "field_type": {
+     "$ref": "#/components/schemas/FieldDefinitionFieldType"
+    },
+    "label": {
+     "$ref": "#/components/schemas/FieldDefinitionLabel"
+    },
+    "comment": {
+     "$ref": "#/components/schemas/FieldDefinitionComment"
+    },
+    "default_value": {
+     "$ref": "#/components/schemas/FieldDefinitionDefaultValue"
+    },
+    "possible_values": {
+     "$ref": "#/components/schemas/FieldDefinitionPossibleValues"
+    },
+    "attributes": {
+     "$ref": "#/components/schemas/FieldDefinitionAttributes"
+    },
+    "relations": {
+     "$ref": "#/components/schemas/FieldDefinitionRelations"
+    },
+    "is_meta_field": {
+     "type": "boolean",
+     "readOnly": true
+    }
+   },
+   "required": [
+    "uuid",
+    "field_key",
+    "field_type",
+    "label",
+    "attributes",
+    "relations"
+   ]
+  },
+  "FieldDefinitionFieldKey": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 64
+  },
+  "FieldDefinitionFieldType": {
+   "oneOf": [
+    {
+     "$ref": "#/components/schemas/FieldTypeAttachment"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeBarcode"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeBoolean"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeDate"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeDateTime"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeDecimal"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeDropdown"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeFieldValueComparison"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeLink"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeLinkedAssets"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeLinkedLocation"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeLinkedRoom"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeCategory"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeLinkedUser"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeLinkedPerson"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeLongText"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeMoney"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeMultiSelect"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeNumber"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeReminder"
+    },
+    {
+     "$ref": "#/components/schemas/FieldTypeText"
+    }
+   ]
+  },
+  "FieldTypeAttachment": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "ATTACHMENT"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeBarcode": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "BARCODE"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeBoolean": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "BOOLEAN"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeDate": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "DATE"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeDateTime": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "DATETIME"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeDecimal": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "DECIMAL"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeDropdown": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "DROPDOWN"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeMultiSelect": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "MULTI_SELECT"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeFieldValueComparison": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "FIELD_VALUE_COMPARISON"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeLink": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "LINK"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeLinkedAssets": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "LINKED_ASSETS"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeLinkedLocation": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "LINKED_LOCATION"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeCategory": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "CATEGORY"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeLinkedRoom": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "LINKED_ROOM"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeLinkedUser": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "LINKED_USER"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeLinkedPerson": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "LINKED_PERSON"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeLongText": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "LONG_TEXT"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeMoney": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "MONEY"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeNumber": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "NUMBER"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeReminder": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "REMINDER"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldTypeText": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "enum": [
+      "TEXT"
+     ]
+    },
+    "constraints": {
+     "$ref": "#/components/schemas/FieldValueConstraints"
+    }
+   },
+   "required": [
+    "name",
+    "constraints"
+   ]
+  },
+  "FieldUuidList": {
+   "type": "array",
+   "items": {
+    "$ref": "#/components/schemas/Uuid"
+   }
+  },
+  "FieldValueConstraints": {
+   "type": "array",
+   "items": {
+    "anyOf": [
+     {
+      "$ref": "#/components/schemas/FieldValueAllowedValuesConstraint"
+     },
+     {
+      "$ref": "#/components/schemas/FieldValueDateConstraint"
+     },
+     {
+      "$ref": "#/components/schemas/FieldValueDateTimeConstraint"
+     },
+     {
+      "$ref": "#/components/schemas/FieldValueMinValueConstraint"
+     },
+     {
+      "$ref": "#/components/schemas/FieldValueMaxLengthConstraint"
+     },
+     {
+      "$ref": "#/components/schemas/FieldValueMaxValueConstraint"
+     },
+     {
+      "$ref": "#/components/schemas/FieldValueRegularExpressionConstraint"
+     }
+    ]
+   }
+  },
+  "FieldValueAllowedValuesConstraint": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "allowed_values"
+     ]
+    },
+    "value": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldValueDateConstraint": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "date_format"
+     ]
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldValueDateTimeConstraint": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "date_time_format"
+     ]
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldValueMinValueConstraint": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "min_value"
+     ]
+    },
+    "value": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldValueMaxLengthConstraint": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "max_length"
+     ]
+    },
+    "value": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldValueMaxValueConstraint": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "max_value"
+     ]
+    },
+    "value": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldValueRegularExpressionConstraint": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "regular_expression"
+     ]
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldDefinitionLabel": {
+   "type": "string"
+  },
+  "FieldDefinitionComment": {
+   "type": "string"
+  },
+  "FieldDefinitionDefaultValue": {
+   "oneOf": [
+    {
+     "type": "boolean"
+    },
+    {
+     "type": "number"
+    },
+    {
+     "type": "string"
+    },
+    {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   ],
+   "nullable": true
+  },
+  "FieldDefinitionPossibleValues": {
+   "type": "array",
+   "nullable": true,
+   "items": {
+    "oneOf": [
+     {
+      "type": "boolean"
+     },
+     {
+      "type": "number"
+     },
+     {
+      "type": "string"
+     }
+    ]
+   }
+  },
+  "FieldDefinitionAttributes": {
+   "type": "array",
+   "nullable": false,
+   "items": {
+    "anyOf": [
+     {
+      "$ref": "#/components/schemas/FieldAttributeFormGroup"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeEditable"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeInternal"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeMandatory"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeMutable"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeSystem"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeVisible"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributePreselected"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeIndexed"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeFormatted"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeSorted"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeCurrencyCode"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeFractionDigits"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeNameComponent"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeExposed"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeGenerated"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributeUnique"
+     },
+     {
+      "$ref": "#/components/schemas/FieldAttributePieChartOnDashboard"
+     }
+    ]
+   }
+  },
+  "FieldAttributeFormGroup": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "form_group"
+     ]
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeEditable": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "editable"
+     ]
+    },
+    "value": {
+     "enum": [
+      "mobile_app",
+      "web_app"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeInternal": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "internal"
+     ]
+    },
+    "value": {
+     "enum": [
+      "yes",
+      "no"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeMandatory": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "mandatory"
+     ]
+    },
+    "value": {
+     "enum": [
+      "yes",
+      "no"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeMutable": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "mutable"
+     ]
+    },
+    "value": {
+     "enum": [
+      "yes",
+      "no"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeSystem": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "system"
+     ]
+    },
+    "value": {
+     "enum": [
+      "yes",
+      "no"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeVisible": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "visible"
+     ]
+    },
+    "value": {
+     "enum": [
+      "mobile_app",
+      "web_app_details_view",
+      "web_app_list_view"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributePreselected": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "preselected"
+     ]
+    },
+    "value": {
+     "enum": [
+      "mobile_app"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeIndexed": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "indexed"
+     ]
+    },
+    "value": {
+     "enum": [
+      "search"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeFormatted": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "formatted"
+     ]
+    },
+    "value": {
+     "enum": [
+      "user_as_email",
+      "user_as_firstname_lastname",
+      "user_as_lastname_firstname"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeSorted": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "sorted"
+     ]
+    },
+    "value": {
+     "enum": [
+      "ascending",
+      "descending"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeCurrencyCode": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "currency_code"
+     ]
+    },
+    "value": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 3
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeFractionDigits": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "fraction_digits"
+     ]
+    },
+    "value": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 20
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeNameComponent": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "name_component"
+     ]
+    },
+    "value": {
+     "enum": [
+      "yes",
+      "no"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeGenerated": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "generated"
+     ]
+    },
+    "value": {
+     "enum": [
+      "on_create",
+      "on_update",
+      "on_import"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeUnique": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "unique"
+     ]
+    },
+    "value": {
+     "enum": [
+      "yes",
+      "no"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributePieChartOnDashboard": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "piechart_on_dashboard"
+     ]
+    },
+    "value": {
+     "enum": [
+      "yes",
+      "no"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldAttributeExposed": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "exposed"
+     ]
+    },
+    "value": {
+     "enum": [
+      "mobile_app_api"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "value"
+   ]
+  },
+  "FieldDefinitionRelations": {
+   "type": "array",
+   "nullable": true,
+   "items": {
+    "anyOf": [
+     {
+      "$ref": "#/components/schemas/FieldRelationActualField"
+     },
+     {
+      "$ref": "#/components/schemas/FieldRelationExpectedField"
+     },
+     {
+      "$ref": "#/components/schemas/FieldRelationActiveWhenValueEqualsOneOf"
+     }
+    ]
+   }
+  },
+  "FieldRelationActualField": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "actual_field"
+     ]
+    },
+    "field_uuid": {
+     "type": "string",
+     "format": "uuid"
+    }
+   },
+   "required": [
+    "type",
+    "field_uuid"
+   ]
+  },
+  "FieldRelationExpectedField": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "expected_field"
+     ]
+    },
+    "field_uuid": {
+     "type": "string",
+     "format": "uuid"
+    }
+   },
+   "required": [
+    "type",
+    "field_uuid"
+   ]
+  },
+  "FieldRelationActiveWhenValueEqualsOneOf": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "active_When_value_equals_one_of"
+     ]
+    },
+    "field_uuid": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "comparison_values": {
+     "type": "array",
+     "items": {
+      "oneOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ]
+     }
+    }
+   },
+   "required": [
+    "type",
+    "field_uuid",
+    "comparison_values"
+   ]
+  },
+  "CreateFile": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "$ref": "#/components/schemas/FileData"
+    }
+   },
+   "required": [
+    "data"
+   ]
+  },
+  "File": {
+   "type": "object",
+   "properties": {
+    "uuid": {
+     "$ref": "#/components/schemas/Uuid"
+    },
+    "name": {
+     "$ref": "#/components/schemas/FileName"
+    },
+    "type": {
+     "$ref": "#/components/schemas/FileType"
+    },
+    "size": {
+     "$ref": "#/components/schemas/FileSize"
+    },
+    "creator_id": {
+     "$ref": "#/components/schemas/CreatorId"
+    },
+    "created_at": {
+     "$ref": "#/components/schemas/CreatedAt"
+    },
+    "data_uri": {
+     "$ref": "#/components/schemas/FileUri"
+    },
+    "thumbnail_uri": {
+     "$ref": "#/components/schemas/FileUri"
+    }
+   },
+   "required": [
+    "uuid",
+    "name",
+    "type",
+    "size",
+    "creator_id",
+    "created_at",
+    "data_uri",
+    "thumbnail_uri"
+   ]
+  },
+  "FileData": {
+   "type": "string",
+   "format": "binary"
+  },
+  "FileName": {
+   "type": "string",
+   "minLength": 0,
+   "maxLength": 255
+  },
+  "FileType": {
+   "type": "string",
+   "minLength": 0,
+   "maxLength": 255
+  },
+  "FileSize": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 52428800
+  },
+  "FileUri": {
+   "type": "string",
+   "minLength": 0,
+   "maxLength": 1000
+  },
+  "CreatorId": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 1000000
+  },
+  "CreatedAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "UpdatedAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "MimeTypes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1,
+   "maxItems": 50
+  },
+  "ObjectUuidList": {
+   "type": "array",
+   "items": {
+    "$ref": "#/components/schemas/Uuid"
+   }
+  },
+  "ObjectUuidCategoryMap": {
+   "type": "object",
+   "additionalProperties": true
+  },
+  "ObjectUuidPriceMap": {
+   "type": "object",
+   "additionalProperties": true
+  },
+  "ObjectUuidPriceAndCategoryMap": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/components/schemas/PriceAndCategoryMapData"
+   }
+  },
+  "PriceAndCategoryMapData": {
+   "type": "object",
+   "additionalProperties": true
+  },
+  "CircularityHubItemFieldsWithValues": {
+   "type": "object",
+   "additionalProperties": true
+  },
+  "FilterObject": {
+   "type": "object",
+   "properties": {
+    "filter": {
+     "$ref": "#/components/schemas/Filter"
+    },
+    "sort": {
+     "$ref": "#/components/schemas/Sorting"
+    }
+   }
+  },
+  "Filter": {
+   "type": "object",
+   "additionalProperties": true
+  },
+  "Sorting": {
+   "type": "object",
+   "additionalProperties": true
+  },
+  "CircularityHubOrder": {
+   "type": "object",
+   "additionalProperties": true
+  }
+ }
+}

@@ -79,10 +79,15 @@ type TaskReference struct {
 type TaskReferenceInput struct {
 	Type TaskReferenceType `json:"type"`
 	UUID string            `json:"uuid"`
+	// Status is omitted when empty. Pass the stored status back on updates: the
+	// server reads an omitted one as open.
+	Status TaskReferenceStatus `json:"status,omitempty"`
 }
 
 // Task represents a task in the seventhings API.
 type Task struct {
+	// Slug is the human-readable task number, e.g. "TASK-132" (read-only).
+	Slug              string           `json:"slug"`
 	UUID              string           `json:"uuid"`
 	Title             string           `json:"title"`
 	Status            TaskStatus       `json:"status"`
@@ -125,8 +130,10 @@ type UpdateTask struct {
 	Reminders         []TimeInterval       `json:"reminders"`
 	RecurringSchedule *TimeInterval        `json:"recurring_schedule"`
 	Comment           *string              `json:"comment,omitempty"`
-	Attachments       []string             `json:"attachments,omitempty"`
-	Notify            *bool                `json:"notify,omitempty"`
+	// Attachments replaces the attached files (UUIDs). A nil slice is omitted (the
+	// API keeps the stored files); an empty non-nil slice removes them all.
+	Attachments []string `json:"attachments,omitzero"`
+	Notify      *bool    `json:"notify,omitempty"`
 	// Tags replaces the task's tags. A nil slice is omitted (the API keeps the
 	// stored tags); an empty non-nil slice is sent as [] and removes them all.
 	Tags []string `json:"tags,omitzero"`

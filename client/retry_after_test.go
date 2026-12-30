@@ -16,12 +16,12 @@ import (
 
 func TestErrorHeadersAndNoAutomaticRetry(t *testing.T) {
 	var requests atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		requests.Add(1)
 		w.Header().Set("Retry-After", "120")
 		w.Header().Set("X-Request-ID", "request-id")
 		w.WriteHeader(http.StatusTooManyRequests)
-		fmt.Fprint(w, "Too Many Requests")
+		_, _ = fmt.Fprint(w, "Too Many Requests")
 	}))
 	defer server.Close()
 	c := newTestClient(t, server)
@@ -57,7 +57,7 @@ func TestErrorHeadersAndNoAutomaticRetry(t *testing.T) {
 
 func TestAPIErrorHeadersAreCloned(t *testing.T) {
 	header := http.Header{"Retry-After": {"42"}, "X-Request-Id": {"original"}}
-	c := New("https://example.test", WithHTTPClient(&http.Client{Transport: rateLimitTransport(func(req *http.Request) (*http.Response, error) {
+	c := New("https://example.test", WithHTTPClient(&http.Client{Transport: rateLimitTransport(func(_ *http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: http.StatusServiceUnavailable, Header: header, Body: http.NoBody}, nil
 	})}))
 	_, err := c.Get(t.Context(), "objects")

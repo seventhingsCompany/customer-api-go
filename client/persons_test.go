@@ -26,14 +26,11 @@ func TestPersonsListWithOptions(t *testing.T) {
 		if r.URL.Query().Get("per_page") != "10" {
 			t.Errorf("expected per_page=10, got %s", r.URL.Query().Get("per_page"))
 		}
-		if r.URL.Query().Get("sort_by") != "email" {
-			t.Errorf("expected sort_by=email, got %s", r.URL.Query().Get("sort_by"))
-		}
-		if r.URL.Query().Get("order") != "desc" {
-			t.Errorf("expected order=desc, got %s", r.URL.Query().Get("order"))
+		if got := r.URL.Query().Get("sort[email]"); got != "DESC" {
+			t.Errorf("expected sort[email]=DESC, got %q", got)
 		}
 		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"items":[{"person_uuid":"p1","id":1,"email":"a@b.com"}],"page":2,"per_page":10,"sort_by":"email","order":"desc","total":1}`))
+		_, _ = w.Write([]byte(`{"items":[{"person_uuid":"p1","id":1,"email":"a@b.com"}],"page":2,"per_page":10,"sort":{"email":"DESC"},"total":1}`))
 	}))
 	defer server.Close()
 

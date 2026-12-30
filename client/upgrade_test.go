@@ -20,9 +20,9 @@ func TestCatalogItemsCRUD(t *testing.T) {
 			if r.URL.Query().Get("page") != "2" || r.URL.Query().Get("sort[id]") != "DESC" {
 				t.Errorf("query = %s", r.URL.RawQuery)
 			}
-			fmt.Fprint(w, `{"items":[{"uuid":"c-1","fields":{"catalog_object_inventory_name":"Laptop"}}],"page":2,"per_page":10,"total":11,"sort":{"id":"DESC"}}`)
+			_, _ = fmt.Fprint(w, `{"items":[{"uuid":"c-1","fields":{"catalog_object_inventory_name":"Laptop"}}],"page":2,"per_page":10,"total":11,"sort":{"id":"DESC"}}`)
 		case "GET /customer-api/v1/catalog-item/c-1":
-			fmt.Fprint(w, `{"uuid":"c-1","fields":{"catalog_object_inventory_name":"Laptop"}}`)
+			_, _ = fmt.Fprint(w, `{"uuid":"c-1","fields":{"catalog_object_inventory_name":"Laptop"}}`)
 		case "POST /customer-api/v1/catalog-item", "PUT /customer-api/v1/catalog-item/c-1":
 			var body struct {
 				Fields models.Fields `json:"fields"`
@@ -76,7 +76,7 @@ func TestFileGetThumbnailWithSize(t *testing.T) {
 		if r.URL.Path != "/customer-api/v1/file/f-1/thumbnail" || r.URL.Query().Get("width") != "320" || r.URL.Query().Get("height") != "240" {
 			t.Errorf("URL = %s", r.URL)
 		}
-		fmt.Fprint(w, "image")
+		_, _ = fmt.Fprint(w, "image")
 	}))
 	defer server.Close()
 	c := newTestClient(t, server)
@@ -92,9 +92,9 @@ func TestFileGetThumbnailWithSize(t *testing.T) {
 }
 
 func TestUpgradeAPIErrors(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusForbidden)
-		fmt.Fprint(w, `{"message":"not allowed"}`)
+		_, _ = fmt.Fprint(w, `{"message":"not allowed"}`)
 	}))
 	defer server.Close()
 	c := newTestClient(t, server)
@@ -116,7 +116,7 @@ func TestUpgradeAPIErrors(t *testing.T) {
 }
 
 func TestCatalogItemCreateLocationFallback(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Location", "/customer-api/v1/catalog-item/c-2")
 		w.WriteHeader(http.StatusCreated)
 	}))

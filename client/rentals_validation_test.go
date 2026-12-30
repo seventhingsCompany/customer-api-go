@@ -12,7 +12,7 @@ import (
 
 func TestRentalCaseRejectsMissingRenterBeforeRequest(t *testing.T) {
 	var requests atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		requests.Add(1)
 		w.Header().Set("Location", "/customer-api/v1/rental-management/rental-case/unexpected")
 		w.WriteHeader(http.StatusCreated)

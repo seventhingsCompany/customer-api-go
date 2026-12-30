@@ -169,6 +169,19 @@ func TestIntegrationTimedRentalCRUD(t *testing.T) {
 		t.Fatal(err)
 	}
 	verify("", "", true)
+	update.Status = models.RentalCaseStatusBorrowed
+	if err := c.RentalCaseUpdate(ctx, uuid, update); err == nil {
+		t.Fatal("requested -> borrowed must be rejected")
+	}
+	for _, status := range []models.RentalCaseStatus{models.RentalCaseStatusConfirmed, models.RentalCaseStatusBorrowed, models.RentalCaseStatusCompleted} {
+		update.Status = status
+		if err := c.RentalCaseUpdate(ctx, uuid, update); err != nil {
+			t.Fatalf("%s: %v", status, err)
+		}
+		if rental, err := c.RentalCaseGet(ctx, uuid); err != nil || rental.Status != status {
+			t.Fatalf("status = %+v, want %s (%v)", rental, status, err)
+		}
+	}
 	if err := c.RentalCaseDelete(ctx, uuid); err != nil {
 		t.Fatal(err)
 	}
